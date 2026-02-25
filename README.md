@@ -1,39 +1,40 @@
 # ConvertoBot AI | Real Estate Sales Brain
 
-AI-powered WhatsApp lead qualification and automated follow-up system specifically designed for Real Estate Agents.
+AI-powered WhatsApp lead qualification system specifically designed for Real Estate Agents.
 
-## 🚀 Getting Started
+## 🚀 Simple 3-Step Setup
 
-1. **Connect Unipile**: Go to the Settings page in the Admin Dashboard to link your WhatsApp account.
-2. **Configure Webhook**: Set your Unipile Callback URL to `https://your-domain.com/api/webhook/unipile`.
-3. **AI Flow**: Use the AI Assisted Flow Builder to generate your property qualification sequence.
+1. **Connect Unipile**: 
+   - Sign up at [unipile.com](https://unipile.com).
+   - Go to **Accounts** and scan the WhatsApp QR code.
+   - Copy your **API Key** (from Settings > API Keys) and **Account ID** (starts with `w_`).
+   - Paste them into the **Settings** page of this app.
 
-## 📦 Deploying to GitHub
+2. **Set Webhook**: 
+   - In Unipile, go to **Webhooks**.
+   - Create a new webhook.
+   - Set the **Callback URL** to `https://your-domain.com/api/webhook/unipile`.
+   - Enable the **message.created** event.
 
-To push this project to your repository at `https://github.com/nyaabaaugustine-hue/coms`, run the following commands in your local terminal:
+3. **Test with a DIFFERENT number**:
+   - Send a WhatsApp message to your connected number **from a different phone**.
+   - Your bot will respond automatically!
+
+## 📦 Push to GitHub
+
+To save your code to your repository:
 
 ```bash
-# Initialize git
 git init
-
-# Add the remote repository
 git remote add origin https://github.com/nyaabaaugustine-hue/coms
-
-# Add all files (the .gitignore will protect your secrets)
 git add .
-
-# Commit your changes
-git commit -m "Initial commit: Real Estate WhatsApp Sales Brain"
-
-# Push to the main branch
+git commit -m "Initial commit: Real Estate AI Bot"
 git branch -M main
 git push -u origin main
 ```
 
 ## 🛠 Tech Stack
-
-- **Framework**: Next.js 15 (App Router)
-- **AI Brain**: Google Gemini 2.5 Flash (via Genkit)
-- **Messaging API**: Unipile (WhatsApp Integration)
-- **Database**: Local SQLite (Simulated via JSON for MVP)
-- **Styling**: Tailwind CSS + ShadCN UI
+- **AI Brain**: Google Gemini 2.5 Flash
+- **Messaging**: Unipile API
+- **Database**: Local JSON (Easy to edit)
+- **UI**: Next.js 15 + Tailwind + ShadCN

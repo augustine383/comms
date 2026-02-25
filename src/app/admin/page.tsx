@@ -2,9 +2,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, AlertCircle, CheckCircle2, Loader2, MessageSquare, Calendar } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Users, TrendingUp, AlertCircle, CheckCircle2, Loader2, MessageSquare, Calendar, Zap, ArrowRight } from "lucide-react";
 import { Lead } from '@/lib/storage';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 export default function AdminDashboard() {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -33,10 +35,56 @@ export default function AdminDashboard() {
 
   return (
     <div className="p-8 space-y-8">
-      <div>
-        <h2 className="text-3xl font-headline font-bold text-foreground">Elite Realty Sales Brain</h2>
-        <p className="text-muted-foreground mt-1">Real-time buyer qualification and viewing appointment monitoring.</p>
+      <div className="flex justify-between items-start">
+        <div>
+          <h2 className="text-3xl font-headline font-bold text-foreground">Elite Realty Sales Brain</h2>
+          <p className="text-muted-foreground mt-1">Real-time buyer qualification and viewing appointment monitoring.</p>
+        </div>
+        <Link href="/admin/config">
+          <Button className="gap-2">
+            <Zap className="w-4 h-4" /> Create New Flow
+          </Button>
+        </Link>
       </div>
+
+      {/* Connection Status / Setup Checklist */}
+      {leads.length === 0 && (
+        <Card className="border-accent/30 bg-accent/5">
+          <CardHeader>
+            <CardTitle className="text-accent text-lg flex items-center gap-2">
+              <AlertCircle className="w-5 h-5" />
+              Quick Start: Getting your first lead
+            </CardTitle>
+            <CardDescription>Follow these simple steps to go live.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 font-bold text-sm">
+                <span className="w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center text-xs">1</span>
+                Connect WhatsApp
+              </div>
+              <p className="text-xs text-muted-foreground">Add your Unipile API Key and Account ID in the settings.</p>
+              <Link href="/admin/settings" className="text-xs text-accent font-medium hover:underline inline-flex items-center gap-1">
+                Go to Settings <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 font-bold text-sm">
+                <span className="w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center text-xs">2</span>
+                Set Webhook
+              </div>
+              <p className="text-xs text-muted-foreground">Copy the Callback URL from Settings into your Unipile Webhooks.</p>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 font-bold text-sm">
+                <span className="w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center text-xs">3</span>
+                Send a Message
+              </div>
+              <p className="text-xs text-muted-foreground">Message your connected number <b>from a different phone</b> to start.</p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
@@ -123,3 +171,4 @@ export default function AdminDashboard() {
     </div>
   );
 }
+

@@ -114,7 +114,7 @@ export default function SettingsPage() {
                         <HelpCircle className="w-3 h-3 text-muted-foreground cursor-help" />
                       </TooltipTrigger>
                       <TooltipContent>
-                        <p className="w-64 text-xs">The ID of your connected WhatsApp number. Get this after scanning the QR code in Unipile Accounts tab.</p>
+                        <p className="w-64 text-xs font-bold text-accent">IMPORTANT: This is NOT your phone number. It is a code starting with "w_" found in Unipile &gt; Accounts.</p>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
