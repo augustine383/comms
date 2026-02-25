@@ -1,10 +1,9 @@
-
 import { NextRequest, NextResponse } from 'next/server';
 import { FlowEngine } from '@/lib/flow-engine';
 
 /**
  * @fileOverview Enhanced Unipile Webhook Handler
- * Includes deep diagnostics to troubleshoot connectivity and payload issues.
+ * Fixed: Awaiting FlowEngine to prevent premature function termination in serverless environments.
  */
 
 export async function POST(req: NextRequest) {
@@ -18,47 +17,40 @@ export async function POST(req: NextRequest) {
     if (payload.event_type === 'message.created') {
       const messageData = payload.data;
       
-      // Extract content - Unipile uses 'text' or 'content' depending on message type
       const content = messageData.text || messageData.content || "";
-      
-      // Robust Inbound Check
-      // Unipile might send boolean true, string "true", or number 1
       const isInbound = messageData.is_inbound === true || messageData.is_inbound === "true" || messageData.is_inbound === 1;
       
-      // Identifier - 'chat_id' is preferred for replying
-      const chatId = messageData.chat_id;
-      const senderId = messageData.sender_id || messageData.contact_id;
-      const identifier = chatId || senderId;
+      // Unipile chat_id is the primary identifier for replies
+      const identifier = messageData.chat_id || messageData.sender_id || messageData.contact_id;
 
       console.log(`[Webhook Diagnostic]`, {
         isInbound,
         identifier,
-        content: content.substring(0, 20) + (content.length > 20 ? "..." : ""),
-        hasChatId: !!chatId,
-        hasSenderId: !!senderId
+        content: content.substring(0, 20) + (content.length > 20 ? "..." : "")
       });
 
-      // CRITICAL: Ignore messages sent BY the bot to avoid infinite loops
       if (!isInbound) {
-        console.log('[Webhook] Result: IGNORED (Outbound message detected)');
+        console.log('[Webhook] Result: IGNORED (Outbound message)');
         return NextResponse.json({ status: 'ignored', reason: 'outbound' });
       }
 
       if (!identifier) {
-        console.error('[Webhook] Result: ERROR (No sender identifier found in payload)');
+        console.error('[Webhook] Result: ERROR (No identifier)');
         return NextResponse.json({ status: 'error', reason: 'missing_identifier' }, { status: 400 });
       }
 
-      // Process in background to prevent Webhook timeouts
-      console.log(`[Webhook] Result: HANDLED (Triggering Flow Engine for ${identifier})`);
-      FlowEngine.handleInbound(identifier, content).catch(err => {
-        console.error('[FlowEngine Async Error]', err);
-      });
+      // CRITICAL: We MUST await this in Next.js Server Actions/Routes 
+      // otherwise the process may die before the AI responds.
+      try {
+        await FlowEngine.handleInbound(identifier, content);
+        console.log(`[Webhook] Result: SUCCESS (Flow Engine completed for ${identifier})`);
+      } catch (err) {
+        console.error('[FlowEngine Error]', err);
+      }
 
       return NextResponse.json({ status: 'ok', processed: true });
     }
 
-    console.log(`[Webhook] Result: UNHANDLED_EVENT (${payload.event_type})`);
     return NextResponse.json({ status: 'ok', event: 'unhandled' });
 
   } catch (error: any) {
@@ -67,14 +59,6 @@ export async function POST(req: NextRequest) {
   }
 }
 
-/**
- * GET handler to allow easy ping testing of the webhook endpoint
- */
 export async function GET() {
-  return NextResponse.json({ 
-    status: 'online', 
-    service: 'ConvertoBot Webhook',
-    endpoint: '/api/webhook/unipile',
-    instructions: 'Use POST with Unipile payload to trigger AI Brain.'
-  });
+  return NextResponse.json({ status: 'online' });
 }

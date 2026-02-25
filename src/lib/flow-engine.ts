@@ -1,11 +1,10 @@
-
 import { Storage, Lead, IndustryConfig } from './storage';
 import { UnipileClient } from './unipile';
 import { conversationalSalesBrain } from '@/ai/flows/conversational-sales-flow';
 
 /**
  * @fileOverview Manages the hybrid logic of user interactions for Real Estate.
- * Enhanced with deep logging to fix "nothing happens" issues.
+ * Fixed: Filtered history roles to match Genkit schema requirements.
  */
 
 const DEFAULT_CONFIG: IndustryConfig = {
@@ -41,27 +40,26 @@ export const FlowEngine = {
     const conversation = Storage.getConversation(phoneNumber);
     let lead = Storage.getLeads().find(l => l.phone_number === phoneNumber);
 
-    // Human Takeover check
     if (conversation?.current_state === 'HUMAN_TAKEOVER') {
       console.log(`[FlowEngine] MANUAL mode active. Bot will not respond.`);
       return;
     }
 
-    // NEW CONVERSATION - Start Greeting
     if (!conversation) {
-      console.log(`[FlowEngine] No previous conversation found. Initializing...`);
+      console.log(`[FlowEngine] Initializing greeting...`);
       await FlowEngine.initConversation(phoneNumber, config);
       return;
     }
 
-    // AI BRAIN LOGIC
     try {
-      const history = Storage.getMessages(phoneNumber).map(m => ({
-        role: m.role === 'user' ? 'user' as const : 'model' as const,
-        message: m.content
-      }));
+      // Filter out 'system' roles or any roles not accepted by the AI flow schema
+      const history = Storage.getMessages(phoneNumber)
+        .filter(m => m.role === 'user' || m.role === 'model')
+        .map(m => ({
+          role: m.role as 'user' | 'model',
+          message: m.content
+        }));
       
-      console.log(`[AI Brain] Calling Gemini for: ${phoneNumber}`);
       const brainOutput = await conversationalSalesBrain({
         businessName: config.businessName,
         industry: config.industry,
@@ -70,8 +68,6 @@ export const FlowEngine = {
         qualificationQuestions: config.questions.map((q: any) => ({ id: q.id, text: q.questionText })),
         alreadyCapturedData: lead?.answers || {},
       });
-
-      console.log(`[AI Brain] Success. AI suggests: "${brainOutput.replyText}"`);
 
       // Update Lead Data
       if (!lead) lead = FlowEngine.createLead(phoneNumber, config.industry);
@@ -82,15 +78,10 @@ export const FlowEngine = {
 
       // Save and Send Reply
       Storage.saveMessage({ phone_number: phoneNumber, role: 'model', content: brainOutput.replyText });
-      const sent = await UnipileClient.sendMessage(phoneNumber, brainOutput.replyText);
-      
-      if (!sent) {
-        console.error(`[FlowEngine] Failed to send AI response to Unipile.`);
-      }
+      await UnipileClient.sendMessage(phoneNumber, brainOutput.replyText);
 
       // State Update
       if (brainOutput.suggestedAction === 'HUMAN_TAKEOVER' || brainOutput.intentScore === 'HIGH') {
-        console.log(`[FlowEngine] Switching to HUMAN_TAKEOVER due to high intent.`);
         await FlowEngine.setHumanTakeover(phoneNumber);
       } else {
         Storage.saveConversation({
@@ -102,7 +93,7 @@ export const FlowEngine = {
 
     } catch (error: any) {
       console.error('[FlowEngine Critical Error]', error.message);
-      const errorMsg = "I'm sorry, I'm having a bit of trouble processing that. An agent will be with you shortly.";
+      const errorMsg = "I'm sorry, I'm having a bit of trouble. An agent will be with you shortly.";
       await UnipileClient.sendMessage(phoneNumber, errorMsg);
       await FlowEngine.setHumanTakeover(phoneNumber);
     }
@@ -110,7 +101,6 @@ export const FlowEngine = {
 
   initConversation: async (phoneNumber: string, config: IndustryConfig) => {
     const greeting = `Hi! Thanks for contacting ${config.businessName}. I'm your AI property assistant. Are you looking to buy, sell, or schedule a viewing today?`;
-    console.log(`[FlowEngine] Sending initial greeting to ${phoneNumber}`);
     const sent = await UnipileClient.sendMessage(phoneNumber, greeting);
     
     if (sent) {
@@ -120,8 +110,6 @@ export const FlowEngine = {
         current_state: 'START',
         last_updated: new Date().toISOString()
       });
-    } else {
-      console.error(`[FlowEngine] Initial greeting failed to send.`);
     }
   },
 
