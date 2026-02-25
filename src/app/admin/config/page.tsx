@@ -7,13 +7,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Wand2, Plus, Save, Trash2 } from "lucide-react";
+import { Loader2, Wand2, Plus, Save, Trash2, Bot } from "lucide-react";
 import { aiAssistedConfiguration } from '@/ai/flows/ai-assisted-configuration-flow';
 import { useToast } from "@/hooks/use-toast";
+import { saveIndustryConfig } from '@/app/lib/actions';
 
 export default function FlowConfigPage() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [businessName, setBusinessName] = useState('Premium Motors');
   const [description, setDescription] = useState('A luxury car dealership that needs to qualify leads based on budget, transmission preference, and buying timeline.');
   const [generatedConfig, setGeneratedConfig] = useState<any>(null);
@@ -23,12 +25,29 @@ export default function FlowConfigPage() {
     setLoading(true);
     try {
       const result = await aiAssistedConfiguration({ businessName, industryDescription: description });
-      setGeneratedConfig(result);
+      setGeneratedConfig({
+        ...result,
+        id: Math.random().toString(36).substr(2, 9),
+        businessName: businessName
+      });
       toast({ title: "Flow Generated!", description: "Review and save your new qualification flow." });
     } catch (err) {
       toast({ variant: "destructive", title: "Generation failed", description: "Please try again." });
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleSave() {
+    if (!generatedConfig) return;
+    setSaving(true);
+    try {
+      await saveIndustryConfig(generatedConfig);
+      toast({ title: "Config Saved", description: "Your automated flow is now active." });
+    } catch (err) {
+      toast({ variant: "destructive", title: "Save failed", description: "Could not persist config." });
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -77,8 +96,9 @@ export default function FlowConfigPage() {
               <CardDescription>Structured flow for WhatsApp automation.</CardDescription>
             </div>
             {generatedConfig && (
-              <Button variant="outline" size="sm" className="gap-2">
-                <Save className="w-4 h-4" /> Save Config
+              <Button onClick={handleSave} disabled={saving} variant="default" size="sm" className="gap-2">
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                Save Config
               </Button>
             )}
           </CardHeader>
