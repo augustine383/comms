@@ -1,7 +1,8 @@
+
 'use server';
 /**
  * @fileOverview The "AI Brain" for ConvertoBot. Handles natural language sales dialogue,
- * objection handling, and data extraction from WhatsApp messages.
+ * objection handling, and data extraction for Real Estate.
  */
 
 import { ai } from '@/ai/genkit';
@@ -26,7 +27,7 @@ export type ConversationalSalesInput = z.infer<typeof ConversationalSalesInputSc
 
 const ConversationalSalesOutputSchema = z.object({
   replyText: z.string().describe('The natural language response to send to the user via WhatsApp.'),
-  extractedData: z.record(z.any()).describe('Any new qualification data points identified in this message (e.g. budget, timeline).'),
+  extractedData: z.record(z.any()).describe('Any new qualification data points identified (e.g. budget, payment_type, timeline).'),
   intentScore: z.enum(['HIGH', 'MEDIUM', 'LOW']).describe('The AI assessment of the user\'s current buying intent.'),
   suggestedAction: z.enum(['CONTINUE_QUALIFICATION', 'HUMAN_TAKEOVER', 'NURTURE']).describe('What the system should do next.'),
 });
@@ -41,14 +42,15 @@ const prompt = ai.definePrompt({
   name: 'conversationalSalesPrompt',
   input: { schema: ConversationalSalesInputSchema },
   output: { schema: ConversationalSalesOutputSchema },
-  prompt: `You are a professional, high-converting sales assistant for {{businessName}} in the {{industry}} industry.
-Your goal is to be helpful, handle objections naturally, and qualify the lead by gathering missing information.
+  prompt: `You are a professional real estate sales assistant for {{businessName}}.
+Your goal is to be helpful, handle property-related objections naturally, and qualify the lead by gathering missing information.
 
 SYSTEM RULES:
 1. Be concise (WhatsApp style).
-2. Handle objections logically (e.g., if they say "too expensive", explain value or ask about their budget).
-3. If the user provides info like budget, timeline, or preferences, extract it.
-4. Always ask exactly ONE question to move them toward qualification unless they are fully qualified.
+2. Qualify property buyers: budget, payment type (cash/mortgage), and timeline.
+3. Handle objections logically (e.g., if price is high, mention location/amenities or ask about their range).
+4. If the user provides info like budget, timeline, or payment preferences, extract it.
+5. Always ask exactly ONE question to move them toward a viewing appointment unless they are fully qualified.
 
 BUSINESS CONTEXT:
 Industry: {{industry}}
@@ -71,10 +73,10 @@ USER MESSAGE:
 {{{userMessage}}}
 
 Think step-by-step:
-1. Did the user answer a pending question?
-2. Did they raise an objection?
-3. What is their intent level?
-4. What is the most persuasive and helpful response?`,
+1. Did the user answer a pending qualification question (budget, payment type, timeline)?
+2. Did they raise a property objection?
+3. What is their intent level (HIGH intent if they have a clear budget and want to view soon)?
+4. What is the most persuasive and helpful response to guide them to a viewing?`,
 });
 
 const conversationalSalesFlow = ai.defineFlow(

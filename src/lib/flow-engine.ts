@@ -4,26 +4,29 @@ import { UnipileClient } from './unipile';
 import { conversationalSalesBrain } from '@/ai/flows/conversational-sales-flow';
 
 /**
- * @fileOverview Manages the hybrid logic of user interactions: 
+ * @fileOverview Manages the hybrid logic of user interactions for Real Estate.
  * Rule-based for structured options, Gemini-powered for everything else.
  */
 
-// Fallback config for immediate out-of-the-box testing
+// Fallback config for Real Estate
 const DEFAULT_CONFIG: IndustryConfig = {
-  id: 'default-config',
-  businessName: 'ConvertoBot AI',
-  industry: 'General Sales',
+  id: 'real-estate-config',
+  businessName: 'Elite Realty Group',
+  industry: 'Real Estate',
   questions: [
-    { id: 'budget', questionText: 'What is your approximate budget for this?', type: 'text' },
-    { id: 'timeline', questionText: 'When are you looking to make a decision?', type: 'multiple-choice', options: ['Immediately', 'Within a month', 'Just exploring'] }
+    { id: 'budget', questionText: 'What is your approximate budget range for a new home?', type: 'text' },
+    { id: 'payment_type', questionText: 'Will this be a cash purchase or via a mortgage?', type: 'multiple-choice', options: ['Cash', 'Mortgage', 'Not sure yet'] },
+    { id: 'timeline', questionText: 'When are you planning to move or invest?', type: 'multiple-choice', options: ['Immediately', '1-3 months', 'Just exploring'] }
   ],
   leadScoringRules: [
-    { ruleId: 'high-intent', description: 'Immediate buyer', condition: 'timeline == "Immediately"', score: 'HIGH' }
+    { ruleId: 'hot-buyer', description: 'Immediate cash buyer', condition: 'timeline == "Immediately" AND payment_type == "Cash"', score: 'HIGH' },
+    { ruleId: 'serious-mortgage', description: 'Ready mortgage buyer', condition: 'timeline == "Immediately" OR timeline == "1-3 months"', score: 'MEDIUM' }
   ],
   followUpMessages: [
-    { stage: 1, delayHours: 24, message: 'Just checking in to see if you had any more questions!' }
+    { stage: 1, delayHours: 24, message: 'Hi! Just checking in to see if you had any more questions about the properties we discussed?' },
+    { stage: 2, delayHours: 72, message: 'We have some new listings that might fit your budget. Would you like to schedule a quick viewing?' }
   ],
-  confirmationMessage: 'Thank you! A specialist will contact you shortly.'
+  confirmationMessage: 'Excellent! I have noted your preferences. One of our agents will contact you shortly to schedule a viewing.'
 };
 
 export const FlowEngine = {
@@ -105,7 +108,7 @@ export const FlowEngine = {
   },
 
   initConversation: async (phoneNumber: string, config: IndustryConfig) => {
-    const greeting = `Hi! Thanks for contacting ${config.businessName}. I'm your AI sales assistant. How can I help you today?`;
+    const greeting = `Hi! Thanks for contacting ${config.businessName}. I'm your AI property assistant. Are you looking to buy, sell, or schedule a viewing today?`;
     await UnipileClient.sendMessage(phoneNumber, greeting);
     Storage.saveMessage({ phone_number: phoneNumber, role: 'model', content: greeting });
     Storage.saveConversation({

@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, TrendingUp, AlertCircle, CheckCircle2, Loader2, MessageSquare } from "lucide-react";
+import { Users, TrendingUp, AlertCircle, CheckCircle2, Loader2, MessageSquare, Calendar } from "lucide-react";
 import { Lead } from '@/lib/storage';
 
 export default function AdminDashboard() {
@@ -34,24 +34,24 @@ export default function AdminDashboard() {
   return (
     <div className="p-8 space-y-8">
       <div>
-        <h2 className="text-3xl font-headline font-bold text-foreground">Revenue Recovery Dashboard</h2>
-        <p className="text-muted-foreground mt-1">Real-time lead qualification and automation monitoring.</p>
+        <h2 className="text-3xl font-headline font-bold text-foreground">Elite Realty Sales Brain</h2>
+        <p className="text-muted-foreground mt-1">Real-time buyer qualification and viewing appointment monitoring.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Inbound</CardTitle>
+            <CardTitle className="text-sm font-medium">New Inquiries</CardTitle>
             <Users className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{leads.length}</div>
-            <p className="text-xs text-muted-foreground">Unique contacts recorded</p>
+            <p className="text-xs text-muted-foreground">Unique buyer contacts</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">High Intent Leads</CardTitle>
+            <CardTitle className="text-sm font-medium">Serious Buyers</CardTitle>
             <TrendingUp className="h-4 w-4 text-accent" />
           </CardHeader>
           <CardContent>
@@ -61,22 +61,22 @@ export default function AdminDashboard() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Conversations</CardTitle>
+            <CardTitle className="text-sm font-medium">Active Chats</CardTitle>
             <MessageSquare className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{activeCount}</div>
-            <p className="text-xs text-muted-foreground">Open chat sequences</p>
+            <p className="text-xs text-muted-foreground">Qualification in progress</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Alerts</CardTitle>
-            <AlertCircle className="h-4 w-4 text-destructive" />
+            <CardTitle className="text-sm font-medium">Pending Viewings</CardTitle>
+            <Calendar className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{leads.filter(l => l.status === 'OPEN' && l.lead_score === 'HIGH').length}</div>
-            <p className="text-xs text-muted-foreground">Urgent takeover needed</p>
+            <div className="text-2xl font-bold">0</div>
+            <p className="text-xs text-muted-foreground">Scheduled for this week</p>
           </CardContent>
         </Card>
       </div>
@@ -84,12 +84,12 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Recent Activity</CardTitle>
+            <CardTitle className="font-headline">Recent Buyer Activity</CardTitle>
           </CardHeader>
           <CardContent>
              <div className="space-y-4">
                {recentLeads.length === 0 ? (
-                 <p className="text-center py-8 text-muted-foreground text-sm italic">No lead activity yet. Send a message to your WhatsApp number!</p>
+                 <p className="text-center py-8 text-muted-foreground text-sm italic">No buyer activity yet. Your WhatsApp bot is ready to listen.</p>
                ) : (
                  recentLeads.map((c, i) => (
                    <div key={i} className="flex items-center justify-between p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors">
@@ -97,7 +97,7 @@ export default function AdminDashboard() {
                        <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center font-bold text-secondary-foreground">{c.phone_number.slice(-2)}</div>
                        <div>
                          <p className="font-medium text-sm">{c.phone_number}</p>
-                         <p className="text-xs text-muted-foreground">{c.lead_score} Intent • {c.status}</p>
+                         <p className="text-xs text-muted-foreground">{c.lead_score} Intent • Budget: {c.answers.budget || 'Pending'}</p>
                        </div>
                      </div>
                      <span className="text-xs text-muted-foreground">{new Date(c.last_message_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
@@ -110,12 +110,12 @@ export default function AdminDashboard() {
         
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline">Qualification Performance</CardTitle>
+            <CardTitle className="font-headline">Qualification Efficiency</CardTitle>
           </CardHeader>
           <CardContent className="h-[300px] flex items-center justify-center border-2 border-dashed rounded-lg bg-muted/20">
             <div className="text-center space-y-2">
                <TrendingUp className="w-10 h-10 text-muted-foreground/30 mx-auto" />
-               <p className="text-muted-foreground text-sm italic">Qualification metrics will appear here after more leads arrive.</p>
+               <p className="text-muted-foreground text-sm italic">Conversion metrics will appear here after qualification.</p>
             </div>
           </CardContent>
         </Card>

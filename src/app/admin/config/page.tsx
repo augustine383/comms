@@ -16,8 +16,8 @@ export default function FlowConfigPage() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [businessName, setBusinessName] = useState('Premium Motors');
-  const [description, setDescription] = useState('A luxury car dealership that needs to qualify leads based on budget, transmission preference, and buying timeline.');
+  const [businessName, setBusinessName] = useState('Elite Realty Group');
+  const [description, setDescription] = useState('A real estate agency that needs to qualify buyers based on their budget range, payment method (cash or mortgage), and move-in timeline.');
   const [generatedConfig, setGeneratedConfig] = useState<any>(null);
 
   async function handleGenerate() {
@@ -30,7 +30,7 @@ export default function FlowConfigPage() {
         id: Math.random().toString(36).substr(2, 9),
         businessName: businessName
       });
-      toast({ title: "Flow Generated!", description: "Review and save your new qualification flow." });
+      toast({ title: "Real Estate Flow Generated!", description: "Review and activate your buyer qualification sequence." });
     } catch (err) {
       toast({ variant: "destructive", title: "Generation failed", description: "Please try again." });
     } finally {
@@ -43,7 +43,7 @@ export default function FlowConfigPage() {
     setSaving(true);
     try {
       await saveIndustryConfig(generatedConfig);
-      toast({ title: "Config Saved", description: "Your automated flow is now active." });
+      toast({ title: "Config Saved", description: "Your real estate sales assistant is now active." });
     } catch (err) {
       toast({ variant: "destructive", title: "Save failed", description: "Could not persist config." });
     } finally {
@@ -55,18 +55,18 @@ export default function FlowConfigPage() {
     <div className="p-8 max-w-5xl mx-auto space-y-8">
       <div>
         <h2 className="text-3xl font-headline font-bold text-foreground">AI Assisted Flow Builder</h2>
-        <p className="text-muted-foreground mt-1">Define your business and let AI create the perfect qualification flow.</p>
+        <p className="text-muted-foreground mt-1">Define your real estate business and let AI create the perfect qualification flow.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <Card className="md:col-span-1 h-fit">
           <CardHeader>
             <CardTitle>Generator</CardTitle>
-            <CardDescription>Input your industry details.</CardDescription>
+            <CardDescription>Input your agency details.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label>Business Name</Label>
+              <Label>Agency Name</Label>
               <Input 
                 placeholder="e.g. Dream Homes Realty" 
                 value={businessName} 
@@ -74,9 +74,9 @@ export default function FlowConfigPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Industry Description</Label>
+              <Label>Focus Description</Label>
               <Textarea 
-                placeholder="Describe your goals and required lead info..." 
+                placeholder="Describe what properties you sell and what buyer info you need..." 
                 className="h-32"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -92,8 +92,8 @@ export default function FlowConfigPage() {
         <Card className="md:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Config Preview</CardTitle>
-              <CardDescription>Structured flow for WhatsApp automation.</CardDescription>
+              <CardTitle>Qualification Sequence Preview</CardTitle>
+              <CardDescription>Structured AI flow for Real Estate automation.</CardDescription>
             </div>
             {generatedConfig && (
               <Button onClick={handleSave} disabled={saving} variant="default" size="sm" className="gap-2">
@@ -106,7 +106,7 @@ export default function FlowConfigPage() {
             {generatedConfig ? (
               <div className="space-y-6">
                 <div>
-                  <h4 className="font-medium mb-3 text-sm text-muted-foreground uppercase tracking-wider">Qualification Questions</h4>
+                  <h4 className="font-medium mb-3 text-sm text-muted-foreground uppercase tracking-wider">Buyer Qualification Questions</h4>
                   <div className="space-y-3">
                     {generatedConfig.questions.map((q: any, i: number) => (
                       <div key={i} className="p-4 rounded-lg border bg-muted/30 group relative">
@@ -127,7 +127,7 @@ export default function FlowConfigPage() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium mb-3 text-sm text-muted-foreground uppercase tracking-wider">Lead Scoring Rules</h4>
+                  <h4 className="font-medium mb-3 text-sm text-muted-foreground uppercase tracking-wider">Buyer Intent Rules</h4>
                   <div className="space-y-2">
                     {generatedConfig.leadScoringRules.map((rule: any, i: number) => (
                       <div key={i} className="flex items-center justify-between p-3 rounded-lg border">
@@ -144,7 +144,7 @@ export default function FlowConfigPage() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium mb-3 text-sm text-muted-foreground uppercase tracking-wider">Follow-up Sequence</h4>
+                  <h4 className="font-medium mb-3 text-sm text-muted-foreground uppercase tracking-wider">Follow-up Recovery</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {generatedConfig.followUpMessages.map((msg: any, i: number) => (
                       <div key={i} className="p-3 rounded-lg border bg-accent/5">
@@ -158,7 +158,7 @@ export default function FlowConfigPage() {
             ) : (
               <div className="h-64 flex flex-col items-center justify-center text-center space-y-3 border-2 border-dashed rounded-xl">
                 <Bot className="w-12 h-12 text-muted-foreground/30" />
-                <p className="text-muted-foreground max-w-xs">No configuration generated yet. Fill in the details on the left to start.</p>
+                <p className="text-muted-foreground max-w-xs">No configuration generated yet. Define your agency details on the left to start.</p>
               </div>
             )}
           </CardContent>

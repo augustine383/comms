@@ -1,6 +1,6 @@
 
 import { Button } from "@/components/ui/button";
-import { MessageSquare, Zap, Shield, ChevronRight } from "lucide-react";
+import { Home, Zap, Shield, ChevronRight, Calendar, Users } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -15,12 +15,11 @@ export default function LandingPage() {
             <span className="text-2xl font-headline font-bold text-primary">ConvertoBot AI</span>
           </div>
           <div className="hidden md:flex items-center gap-8">
-            <Link href="#features" className="text-sm font-medium hover:text-primary transition-colors">Features</Link>
-            <Link href="#solutions" className="text-sm font-medium hover:text-primary transition-colors">Solutions</Link>
-            <Link href="#pricing" className="text-sm font-medium hover:text-primary transition-colors">Pricing</Link>
+            <Link href="#features" className="text-sm font-medium hover:text-primary transition-colors">Real Estate Solution</Link>
+            <Link href="#solutions" className="text-sm font-medium hover:text-primary transition-colors">How it works</Link>
           </div>
           <Link href="/admin">
-            <Button variant="default" className="rounded-full px-6">Login Dashboard</Button>
+            <Button variant="default" className="rounded-full px-6">Admin Dashboard</Button>
           </Link>
         </div>
       </nav>
@@ -30,13 +29,13 @@ export default function LandingPage() {
         <div className="container mx-auto px-6 relative z-10">
           <div className="max-w-4xl mx-auto text-center space-y-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-sm font-semibold animate-pulse">
-              <Zap className="w-4 h-4" /> Now with GenAI Flow Generation
+              <Zap className="w-4 h-4" /> AI for Real Estate Agents
             </div>
             <h1 className="text-5xl md:text-7xl font-headline font-bold text-foreground leading-tight">
-              Turn WhatsApp Inquiries into <span className="text-primary">Qualified Revenue</span>
+              Turn Property Inquiries into <span className="text-primary">Qualified Viewings</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Automate lead qualification, score intent instantly, and recover dead leads with AI-powered follow-ups. Built for businesses that can't afford to wait.
+              Automate buyer qualification, filter curiosity seekers, and schedule viewings on WhatsApp with our Gemini-powered AI Brain.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
               <Link href="/admin/config">
@@ -60,24 +59,24 @@ export default function LandingPage() {
       <section id="features" className="py-24 bg-muted/30">
         <div className="container mx-auto px-6">
           <div className="text-center mb-16 space-y-4">
-            <h2 className="text-3xl font-headline font-bold">Everything you need to scale</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">Modular, intelligent, and designed to plug directly into your existing WhatsApp channel.</p>
+            <h2 className="text-3xl font-headline font-bold">Stop Wasting Time on "Just Browsing"</h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">Our AI qualifies leads by budget, payment readiness, and timeline before you ever pick up the phone.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                title: "Instant Qualification",
-                desc: "Ask the right questions the second they message. Stop wasting time on tyre-kickers.",
-                icon: <MessageSquare className="w-8 h-8 text-primary" />
+                title: "Buyer Qualification",
+                desc: "AI asks for budget, payment type (cash/mortgage), and timeline instantly.",
+                icon: <Home className="w-8 h-8 text-primary" />
               },
               {
-                title: "Intent Scoring",
-                desc: "AI identifies high-priority leads based on budget, timeline, and sentiment.",
-                icon: <Zap className="w-8 h-8 text-accent" />
+                title: "Viewing Scheduler",
+                desc: "Automate appointment booking for property viewings via WhatsApp.",
+                icon: <Calendar className="w-8 h-8 text-accent" />
               },
               {
-                title: "Automated Follow-ups",
-                desc: "Stop leaks in your sales funnel with a multi-stage automated recovery sequence.",
+                title: "Revenue Recovery",
+                desc: "Multi-stage automated follow-ups re-engage buyers who went silent.",
                 icon: <Shield className="w-8 h-8 text-green-500" />
               }
             ].map((f, i) => (
@@ -96,8 +95,8 @@ export default function LandingPage() {
         <div className="container mx-auto px-6">
           <div className="bg-primary rounded-3xl p-12 md:p-20 text-white relative overflow-hidden text-center shadow-2xl">
             <div className="relative z-10 space-y-8 max-w-2xl mx-auto">
-              <h2 className="text-4xl font-headline font-bold leading-tight">Ready to reclaim your lost WhatsApp revenue?</h2>
-              <p className="text-white/80 text-lg">Join 500+ car dealers, realtors, and wholesalers using ConvertoBot AI.</p>
+              <h2 className="text-4xl font-headline font-bold leading-tight">Ready to reclaim your time and close more listings?</h2>
+              <p className="text-white/80 text-lg">Join top-performing real estate agents using ConvertoBot AI.</p>
               <Link href="/admin">
                 <Button size="lg" className="bg-white text-primary hover:bg-white/90 rounded-full h-14 px-10 text-lg font-bold">
                   Start Free Trial
@@ -113,7 +112,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="py-12 border-t">
         <div className="container mx-auto px-6 text-center text-muted-foreground">
-          <p>© 2024 ConvertoBot AI. All rights reserved.</p>
+          <p>© 2024 ConvertoBot AI | Real Estate Sales Brain. All rights reserved.</p>
         </div>
       </footer>
     </div>

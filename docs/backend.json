@@ -3,7 +3,7 @@
   "entities": {
     "Lead": {
       "title": "Lead",
-      "description": "A potential customer qualified via WhatsApp.",
+      "description": "A potential property buyer qualified via WhatsApp.",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
@@ -17,6 +17,18 @@
         "created_at": { "type": "string", "format": "date-time" }
       },
       "required": ["phone_number", "status"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "A scheduled property viewing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "phone_number": { "type": "string" },
+        "property_id": { "type": "string" },
+        "viewing_date": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["SCHEDULED", "COMPLETED", "CANCELLED"] }
+      }
     },
     "MessageRecord": {
       "title": "MessageRecord",
@@ -52,6 +64,10 @@
     "/leads/{phoneNumber}": {
       "schema": { "$ref": "#/backend/entities/Lead" },
       "description": "Store lead qualification data indexed by phone number."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/backend/entities/Appointment" },
+      "description": "Store property viewing appointments."
     },
     "/leads/{phoneNumber}/messages/{messageId}": {
       "schema": { "$ref": "#/backend/entities/MessageRecord" },
