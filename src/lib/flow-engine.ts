@@ -1,4 +1,5 @@
-import { Storage, Lead, Conversation, IndustryConfig } from './storage';
+
+import { Storage, Lead, IndustryConfig } from './storage';
 import { UnipileClient } from './unipile';
 import { conversationalSalesBrain } from '@/ai/flows/conversational-sales-flow';
 
@@ -13,8 +14,17 @@ export const FlowEngine = {
     const config = configs[0]; // MVP: Use first active config
     if (!config) return;
 
+    // Record Inbound Message
+    Storage.saveMessage({ phone_number: phoneNumber, role: 'user', content: message });
+
     let conversation = Storage.getConversation(phoneNumber);
     let lead = Storage.getLeads().find(l => l.phone_number === phoneNumber);
+
+    // If human has taken over, don't auto-reply
+    if (conversation?.current_state === 'HUMAN_TAKEOVER') {
+      console.log(`[INFO] Manual mode for ${phoneNumber}. Skipping AI response.`);
+      return;
+    }
 
     // Initial Greeting
     if (!conversation) {
@@ -22,15 +32,16 @@ export const FlowEngine = {
       return;
     }
 
-    // Hybrid Logic
+    // Hybrid Logic: Check for simple selection first
     const isSelection = /^[1-3]$/.test(message.trim());
-    
     if (isSelection && conversation.current_state === 'START') {
       const choice = message.trim();
       if (choice === '1') {
         await FlowEngine.askQuestion(phoneNumber, config, 0);
       } else {
-        await UnipileClient.sendMessage(phoneNumber, `Connecting you to a specialist. They will be with you shortly.`);
+        const msg = "Connecting you to a specialist. They will be with you shortly.";
+        await UnipileClient.sendMessage(phoneNumber, msg);
+        Storage.saveMessage({ phone_number: phoneNumber, role: 'model', content: msg });
         await FlowEngine.setHumanTakeover(phoneNumber);
       }
       return;
@@ -38,8 +49,10 @@ export const FlowEngine = {
 
     // AI BRAIN: Handle free text, objections, and qualification
     try {
-      // Mock history for MVP (in prod, fetch from a messages collection)
-      const history: any[] = [{ role: 'model', message: 'Hello! How can I help?' }];
+      const history = Storage.getMessages(phoneNumber).map(m => ({
+        role: m.role === 'user' ? 'user' as const : 'model' as const,
+        message: m.content
+      }));
       
       const brainOutput = await conversationalSalesBrain({
         businessName: config.businessName,
@@ -58,7 +71,8 @@ export const FlowEngine = {
       lead.last_message_at = new Date().toISOString();
       Storage.saveLead(lead);
 
-      // Send AI Response
+      // Record and Send AI Response
+      Storage.saveMessage({ phone_number: phoneNumber, role: 'model', content: brainOutput.replyText });
       await UnipileClient.sendMessage(phoneNumber, brainOutput.replyText);
 
       // State Management
@@ -75,7 +89,9 @@ export const FlowEngine = {
 
     } catch (error) {
       console.error('AI Brain Error:', error);
-      await UnipileClient.sendMessage(phoneNumber, "I'm sorry, I'm having a bit of trouble. A human representative will be with you shortly.");
+      const errorMsg = "I'm sorry, I'm having a bit of trouble. A human representative will be with you shortly.";
+      await UnipileClient.sendMessage(phoneNumber, errorMsg);
+      Storage.saveMessage({ phone_number: phoneNumber, role: 'model', content: errorMsg });
       await FlowEngine.setHumanTakeover(phoneNumber);
     }
   },
@@ -83,6 +99,7 @@ export const FlowEngine = {
   initConversation: async (phoneNumber: string, config: IndustryConfig) => {
     const greeting = `Thank you for contacting ${config.businessName}. To assist you quickly, please choose:\n1️⃣ View options\n2️⃣ Get pricing\n3️⃣ Speak to sales`;
     await UnipileClient.sendMessage(phoneNumber, greeting);
+    Storage.saveMessage({ phone_number: phoneNumber, role: 'model', content: greeting });
     Storage.saveConversation({
       phone_number: phoneNumber,
       current_state: 'START',
@@ -97,6 +114,7 @@ export const FlowEngine = {
       text += '\n' + question.options.map((opt: string, i: number) => `${i + 1}. ${opt}`).join('\n');
     }
     await UnipileClient.sendMessage(phoneNumber, text);
+    Storage.saveMessage({ phone_number: phoneNumber, role: 'model', content: text });
     Storage.saveConversation({
       phone_number: phoneNumber,
       current_state: `ASK_${index}`,

@@ -3,6 +3,7 @@
 
 import { Storage, IndustryConfig, Lead } from '@/lib/storage';
 import { revalidatePath } from 'next/cache';
+import { UnipileClient } from '@/lib/unipile';
 
 export async function saveIndustryConfig(config: IndustryConfig) {
   Storage.saveConfig(config);
@@ -22,4 +23,25 @@ export async function updateLeadStatus(phoneNumber: string, status: Lead['status
 export async function deleteIndustryConfig(id: string) {
   Storage.deleteConfig(id);
   revalidatePath('/admin/config');
+}
+
+export async function sendManualMessage(phoneNumber: string, content: string) {
+  // Send via Unipile
+  await UnipileClient.sendMessage(phoneNumber, content);
+
+  // Save to history
+  Storage.saveMessage({
+    phone_number: phoneNumber,
+    role: 'model',
+    content: content
+  });
+
+  // Mark as Human Takeover
+  Storage.saveConversation({
+    phone_number: phoneNumber,
+    current_state: 'HUMAN_TAKEOVER',
+    last_updated: new Date().toISOString()
+  });
+
+  revalidatePath('/admin/messages');
 }

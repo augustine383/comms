@@ -10,13 +10,14 @@ import path from 'path';
 const DB_PATH = path.join(process.cwd(), 'data');
 
 if (!fs.existsSync(DB_PATH)) {
-  fs.mkdirSync(DB_PATH);
+  fs.mkdirSync(DB_PATH, { recursive: true });
 }
 
 const COLLECTIONS = {
   LEADS: 'leads.json',
   CONVERSATIONS: 'conversations.json',
   CONFIGS: 'configs.json',
+  MESSAGES: 'messages.json',
 };
 
 function readCollection<T>(name: keyof typeof COLLECTIONS): T[] {
@@ -49,8 +50,16 @@ export type Lead = {
 
 export type Conversation = {
   phone_number: string;
-  current_state: string;
+  current_state: 'START' | 'AI_CHAT' | 'HUMAN_TAKEOVER' | string;
   last_updated: string;
+};
+
+export type MessageRecord = {
+  id: string;
+  phone_number: string;
+  role: 'user' | 'model' | 'system';
+  content: string;
+  timestamp: string;
 };
 
 export type IndustryConfig = {
@@ -104,5 +113,24 @@ export const Storage = {
   deleteConfig: (id: string) => {
     const configs = readCollection<IndustryConfig>('CONFIGS');
     writeCollection('CONFIGS', configs.filter(c => c.id !== id));
+  },
+
+  getMessages: (phoneNumber?: string) => {
+    const messages = readCollection<MessageRecord>('MESSAGES');
+    if (phoneNumber) {
+      return messages.filter(m => m.phone_number === phoneNumber);
+    }
+    return messages;
+  },
+  saveMessage: (msg: Omit<MessageRecord, 'id' | 'timestamp'>) => {
+    const messages = readCollection<MessageRecord>('MESSAGES');
+    const newMsg: MessageRecord = {
+      ...msg,
+      id: Math.random().toString(36).substr(2, 9),
+      timestamp: new Date().toISOString()
+    };
+    messages.push(newMsg);
+    writeCollection('MESSAGES', messages);
+    return newMsg;
   }
 };
