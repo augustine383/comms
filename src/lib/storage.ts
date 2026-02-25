@@ -1,7 +1,5 @@
-
 /**
  * @fileOverview A lightweight storage utility that simulates a database using local JSON files.
- * This satisfies the "SQLite" requirement for an MVP while ensuring deployment compatibility.
  */
 
 import fs from 'fs';
@@ -18,6 +16,7 @@ const COLLECTIONS = {
   CONVERSATIONS: 'conversations.json',
   CONFIGS: 'configs.json',
   MESSAGES: 'messages.json',
+  SETTINGS: 'settings.json',
 };
 
 function readCollection<T>(name: keyof typeof COLLECTIONS): T[] {
@@ -70,6 +69,12 @@ export type IndustryConfig = {
   leadScoringRules: any[];
   followUpMessages: any[];
   confirmationMessage: string;
+};
+
+export type AppSettings = {
+  unipileApiKey: string;
+  unipileAccountId: string;
+  unipileBaseUrl: string;
 };
 
 export const Storage = {
@@ -132,5 +137,17 @@ export const Storage = {
     messages.push(newMsg);
     writeCollection('MESSAGES', messages);
     return newMsg;
+  },
+
+  getSettings: (): AppSettings => {
+    const settings = readCollection<AppSettings>('SETTINGS');
+    return settings[0] || {
+      unipileApiKey: '',
+      unipileAccountId: '',
+      unipileBaseUrl: 'https://api25.unipile.com:15535/api/v1'
+    };
+  },
+  saveSettings: (settings: AppSettings) => {
+    writeCollection('SETTINGS', [settings]);
   }
 };

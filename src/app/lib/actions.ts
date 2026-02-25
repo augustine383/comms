@@ -1,7 +1,6 @@
-
 'use server';
 
-import { Storage, IndustryConfig, Lead } from '@/lib/storage';
+import { Storage, IndustryConfig, Lead, AppSettings } from '@/lib/storage';
 import { revalidatePath } from 'next/cache';
 import { UnipileClient } from '@/lib/unipile';
 
@@ -44,4 +43,13 @@ export async function sendManualMessage(phoneNumber: string, content: string) {
   });
 
   revalidatePath('/admin/messages');
+}
+
+export async function getSettings() {
+  return Storage.getSettings();
+}
+
+export async function saveSettings(settings: AppSettings) {
+  Storage.saveSettings(settings);
+  revalidatePath('/admin/settings');
 }
