@@ -1,65 +1,82 @@
-
 import { Storage, Lead, Conversation, IndustryConfig } from './storage';
 import { UnipileClient } from './unipile';
-import { freeTextInquiryInterpretation } from '@/ai/flows/free-text-inquiry-interpretation-flow';
+import { conversationalSalesBrain } from '@/ai/flows/conversational-sales-flow';
 
 /**
- * @fileOverview Manages the logic of user interactions, state transitions, and scoring.
+ * @fileOverview Manages the hybrid logic of user interactions: 
+ * Rule-based for structured options, Gemini-powered for everything else.
  */
 
 export const FlowEngine = {
   handleInbound: async (phoneNumber: string, message: string) => {
-    const config = Storage.getConfigs()[0]; // Default to first available industry config for MVP
+    const configs = Storage.getConfigs();
+    const config = configs[0]; // MVP: Use first active config
     if (!config) return;
 
     let conversation = Storage.getConversation(phoneNumber);
     let lead = Storage.getLeads().find(l => l.phone_number === phoneNumber);
 
+    // Initial Greeting
     if (!conversation) {
-      // Step 1: Greeting
       await FlowEngine.initConversation(phoneNumber, config);
       return;
     }
 
-    // Process based on state
-    const state = conversation.current_state;
+    // Hybrid Logic
+    const isSelection = /^[1-3]$/.test(message.trim());
     
-    if (state === 'START') {
-      const choice = parseInt(message.trim());
-      if (choice === 1) {
+    if (isSelection && conversation.current_state === 'START') {
+      const choice = message.trim();
+      if (choice === '1') {
         await FlowEngine.askQuestion(phoneNumber, config, 0);
-      } else if (choice === 2) {
-        await UnipileClient.sendMessage(phoneNumber, `Our pricing starts from $500. A specialist will call you soon.`);
-        await FlowEngine.setHumanTakeover(phoneNumber);
       } else {
-        await UnipileClient.sendMessage(phoneNumber, `One moment, connecting you to sales.`);
+        await UnipileClient.sendMessage(phoneNumber, `Connecting you to a specialist. They will be with you shortly.`);
         await FlowEngine.setHumanTakeover(phoneNumber);
       }
-    } else if (state.startsWith('ASK_')) {
-      const qIndex = parseInt(state.split('_')[1]);
-      const question = config.questions[qIndex];
+      return;
+    }
+
+    // AI BRAIN: Handle free text, objections, and qualification
+    try {
+      // Mock history for MVP (in prod, fetch from a messages collection)
+      const history: any[] = [{ role: 'model', message: 'Hello! How can I help?' }];
       
-      // Store answer
-      if (!lead) {
-        lead = FlowEngine.createLead(phoneNumber, config.industry);
-      }
-      lead.answers[question.id] = message;
+      const brainOutput = await conversationalSalesBrain({
+        businessName: config.businessName,
+        industry: config.industry,
+        conversationHistory: history,
+        userMessage: message,
+        qualificationQuestions: config.questions.map((q: any) => ({ id: q.id, text: q.questionText })),
+        alreadyCapturedData: lead?.answers || {},
+      });
+
+      // Update Lead Data
+      if (!lead) lead = FlowEngine.createLead(phoneNumber, config.industry);
+      
+      lead.answers = { ...lead.answers, ...brainOutput.extractedData };
+      lead.lead_score = brainOutput.intentScore;
       lead.last_message_at = new Date().toISOString();
       Storage.saveLead(lead);
 
-      // Next step
-      if (qIndex + 1 < config.questions.length) {
-        await FlowEngine.askQuestion(phoneNumber, config, qIndex + 1);
+      // Send AI Response
+      await UnipileClient.sendMessage(phoneNumber, brainOutput.replyText);
+
+      // State Management
+      if (brainOutput.suggestedAction === 'HUMAN_TAKEOVER' || brainOutput.intentScore === 'HIGH') {
+        await FlowEngine.setHumanTakeover(phoneNumber);
+        console.log(`[ALERT] HIGH INTENT LEAD: ${phoneNumber}`);
       } else {
-        await FlowEngine.completeQualification(phoneNumber, lead, config);
+        Storage.saveConversation({
+          phone_number: phoneNumber,
+          current_state: 'AI_CHAT',
+          last_updated: new Date().toISOString()
+        });
       }
-    } else {
-      // Already qualified or human takeover - could use AI to fallback
-      const interpretation = await freeTextInquiryInterpretation({ message });
-      if (interpretation.action === 'summarize_for_human') {
-        await UnipileClient.sendMessage(phoneNumber, interpretation.responseToUser);
-        // Notify admin with summary
-      }
+
+    } catch (error) {
+      console.error('AI Brain Error:', error);
+      await UnipileClient.sendMessage(phoneNumber, "I'm sorry, I'm having a bit of trouble. A human representative will be with you shortly.");
+      await FlowEngine.setHumanTakeover(phoneNumber);
     }
   },
 
@@ -85,36 +102,6 @@ export const FlowEngine = {
       current_state: `ASK_${index}`,
       last_updated: new Date().toISOString()
     });
-  },
-
-  completeQualification: async (phoneNumber: string, lead: Lead, config: IndustryConfig) => {
-    // Lead Scoring
-    let score: 'HIGH' | 'MEDIUM' | 'LOW' = 'LOW';
-    for (const rule of config.leadScoringRules) {
-      // Simplified rule evaluation for MVP (should use an eval or logic parser)
-      // e.g. rule.condition might be "budget >= 80000"
-      // For demo, we mark HIGH if certain keywords or options are met
-      if (lead.answers['budget'] && (lead.answers['budget'].includes('Above') || lead.answers['budget'].includes('80k'))) {
-        score = 'HIGH';
-      }
-    }
-    
-    lead.lead_score = score;
-    lead.status = 'OPEN';
-    Storage.saveLead(lead);
-    
-    await UnipileClient.sendMessage(phoneNumber, config.confirmationMessage);
-    
-    Storage.saveConversation({
-      phone_number: phoneNumber,
-      current_state: 'QUALIFIED',
-      last_updated: new Date().toISOString()
-    });
-
-    if (score === 'HIGH') {
-      // Alert Admin
-      console.log(`[ALERT] HIGH INTENT LEAD: ${phoneNumber}`);
-    }
   },
 
   setHumanTakeover: async (phoneNumber: string) => {
