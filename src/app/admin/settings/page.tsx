@@ -75,7 +75,7 @@ export default function SettingsPage() {
                       <HelpCircle className="w-4 h-4 text-muted-foreground" />
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p className="w-64 text-xs">These credentials allow your app to send messages. Find them in your Unipile Dashboard under Settings > API Keys.</p>
+                      <p className="w-64 text-xs">These credentials allow your app to send messages. Find them in your Unipile Dashboard under Settings &gt; API Keys.</p>
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
