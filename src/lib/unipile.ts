@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Unipile API client for sending WhatsApp messages.
  */
@@ -8,8 +9,10 @@ export const UnipileClient = {
     try {
       const settings = Storage.getSettings();
       
-      if (!settings.unipileApiKey || !settings.unipileAccountId) {
-        console.warn('[Unipile] Missing API credentials. Simulation mode only.');
+      console.log(`[UnipileClient] Attempting to send message to ${chatId}`);
+      
+      if (!settings.unipileApiKey) {
+        console.warn('[Unipile] Missing API Key. Simulation mode.');
         console.log(`[SIMULATION] To ${chatId}: ${text}`);
         return true;
       }
@@ -28,13 +31,17 @@ export const UnipileClient = {
         }),
       });
 
+      const responseData = await response.text();
+      
       if (!response.ok) {
-        const err = await response.text();
-        console.error('[Unipile Error]', err);
+        console.error(`[Unipile API Error] Status: ${response.status}`, responseData);
+        return false;
       }
-      return response.ok;
+
+      console.log('[Unipile API Success] Message sent:', responseData);
+      return true;
     } catch (error) {
-      console.error('[Unipile Network Error]', error);
+      console.error('[Unipile Network Exception]:', error);
       return false;
     }
   }

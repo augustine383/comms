@@ -1,0 +1,97 @@
+[
+  {
+    "industry": "Luxury Car Dealership",
+    "questions": [
+      {
+        "id": "budget",
+        "questionText": "What is your estimated budget for a luxury car?",
+        "type": "multiple-choice",
+        "options": [
+          "Under $50,000",
+          "$50,000 - $100,000",
+          "$100,000 - $200,000",
+          "Above $200,000"
+        ]
+      },
+      {
+        "id": "transmission",
+        "questionText": "Do you have a preference for automatic or manual transmission?",
+        "type": "multiple-choice",
+        "options": [
+          "Automatic",
+          "Manual",
+          "No preference"
+        ]
+      },
+      {
+        "id": "timeline",
+        "questionText": "What is your desired timeline for purchasing a car?",
+        "type": "multiple-choice",
+        "options": [
+          "Within 1 month",
+          "1-3 months",
+          "3-6 months",
+          "Just browsing"
+        ]
+      }
+    ],
+    "leadScoringRules": [
+      {
+        "ruleId": "high_urgent_premium",
+        "description": "High budget and urgent timeline",
+        "condition": "(budget == \"Above $200,000\" OR budget == \"$100,000 - $200,000\") AND timeline == \"Within 1 month\"",
+        "score": "HIGH"
+      },
+      {
+        "ruleId": "medium_premium_less_urgent",
+        "description": "High budget but less urgent timeline",
+        "condition": "(budget == \"Above $200,000\" OR budget == \"$100,000 - $200,000\") AND (timeline == \"1-3 months\" OR timeline == \"3-6 months\")",
+        "score": "MEDIUM"
+      },
+      {
+        "ruleId": "medium_mid_budget_urgent",
+        "description": "Mid-range budget and urgent timeline",
+        "condition": "budget == \"$50,000 - $100,000\" AND (timeline == \"Within 1 month\" OR timeline == \"1-3 months\")",
+        "score": "MEDIUM"
+      },
+      {
+        "ruleId": "low_budget",
+        "description": "Budget is too low for luxury segment",
+        "condition": "budget == \"Under $50,000\"",
+        "score": "LOW"
+      },
+      {
+        "ruleId": "low_just_browsing",
+        "description": "Customer is just browsing",
+        "condition": "timeline == \"Just browsing\"",
+        "score": "LOW"
+      },
+      {
+        "ruleId": "low_mid_budget_long_timeline",
+        "description": "Mid-range budget with longer timeline",
+        "condition": "budget == \"$50,000 - $100,000\" AND timeline == \"3-6 months\"",
+        "score": "LOW"
+      }
+    ],
+    "followUpMessages": [
+      {
+        "stage": 1,
+        "delayHours": 24,
+        "message": "Hi there! We noticed you recently inquired about our luxury cars. Do you have any specific models in mind, or any further questions we can answer?"
+      },
+      {
+        "stage": 2,
+        "delayHours": 72,
+        "message": "Just checking in again from Premium Motors. We'd love to help you find your perfect luxury vehicle. Would you be open to a quick call to discuss your preferences?"
+      },
+      {
+        "stage": 3,
+        "delayHours": 168,
+        "message": "It's been a week since your inquiry with Premium Motors. Our latest inventory has arrived. Is there anything new that catches your eye, or perhaps a test drive we can arrange?"
+      }
+    ],
+    "confirmationMessage": "Thank you for providing your preferences! A representative from Premium Motors will be in touch shortly to assist you further.",
+    "id": "ztd7d66w7",
+    "businessName": "Premium Motors"
+  }
+]
