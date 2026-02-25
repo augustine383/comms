@@ -1,0 +1,17 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "Abstract blue technology background",
+      "imageUrl": "https://picsum.photos/seed/tech1/1200/800",
+      "imageHint": "technology abstract"
+    },
+    {
+      "id": "admin-avatar",
+      "description": "Professional avatar",
+      "imageUrl": "https://picsum.photos/seed/admin/100/100",
+      "imageHint": "professional person"
+    }
+  ]
+}
