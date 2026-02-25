@@ -142,10 +142,9 @@ export const Storage = {
 
   getSettings: (): AppSettings => {
     const settings = readCollection<AppSettings>('SETTINGS');
-    // Using the user-provided regional API endpoint as default
     return settings[0] || {
       unipileApiKey: '',
-      unipileAccountId: '',
+      unipileAccountId: '233541988383',
       unipileBaseUrl: 'https://api25.unipile.com:15535/api/v1'
     };
   },

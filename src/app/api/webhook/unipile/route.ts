@@ -4,51 +4,49 @@ import { FlowEngine } from '@/lib/flow-engine';
 
 /**
  * @fileOverview Unipile Webhook Handler
- * This endpoint processes real-time events from Unipile.
- * We added a critical check for 'is_inbound' to prevent the bot from responding to itself.
+ * Enhanced with deep logging to debug why "nothing happens".
  */
 
 export async function POST(req: NextRequest) {
   try {
     const payload = await req.json();
     
-    console.log('--------------------------------------------------');
-    console.log('[Webhook] Event Received:', payload.event_type);
+    console.log('--- [WEBHOOK EVENT START] ---');
+    console.log('Type:', payload.event_type);
+    console.log('Full Payload:', JSON.stringify(payload, null, 2));
 
     if (payload.event_type === 'message.created') {
       const messageData = payload.data;
       
-      // sender_id is the customer's ID
-      // chat_id is the unique conversation ID
       const senderId = messageData.sender_id; 
-      const content = messageData.text;
+      const content = messageData.text || messageData.content; // Support variations in payload
       const isInbound = messageData.is_inbound;
+      const chatId = messageData.chat_id;
 
-      // CRITICAL: Only process messages coming FROM the customer.
-      // If we don't check this, the AI will respond to its own messages in a loop.
+      console.log(`[DEBUG] Inbound: ${isInbound}, Sender: ${senderId}, Content: "${content?.substring(0, 20)}..."`);
+
+      // CRITICAL: We only process messages FROM the customer.
+      // However, if you are messaging yourself for testing, we log it clearly.
       if (isInbound === false) {
-        console.log('[Webhook] Ignoring outbound message (bot reply).');
+        console.log('[Webhook] Ignoring outbound message (this is a reply from the bot/account itself).');
         return NextResponse.json({ status: 'ok' });
       }
 
-      if (senderId && content) {
-        console.log(`[Webhook] Processing inbound from ${senderId}: "${content.substring(0, 30)}..."`);
+      if (content) {
+        const identifier = chatId || senderId;
+        console.log(`[Webhook] Triggering Flow Engine for identifier: ${identifier}`);
         
-        // Use chat_id as the primary identifier if available, fallback to sender_id
-        const identifier = messageData.chat_id || senderId;
-        
-        // Pass to the hybrid AI engine
-        await FlowEngine.handleInbound(identifier, content);
+        // Use a background promise so we can return 200 OK to Unipile immediately
+        FlowEngine.handleInbound(identifier, content).catch(err => {
+          console.error('[FlowEngine Error]', err);
+        });
+      } else {
+        console.warn('[Webhook] No content found in message data.');
       }
     }
 
-    console.log('[Webhook] Event processed successfully.');
-    console.log('--------------------------------------------------');
-
-    return NextResponse.json({ 
-      status: 'ok', 
-      message: 'Event received and processed' 
-    });
+    console.log('--- [WEBHOOK EVENT END] ---');
+    return NextResponse.json({ status: 'ok' });
 
   } catch (error: any) {
     console.error('[Webhook Error] CRITICAL FAILURE:', error.message);
