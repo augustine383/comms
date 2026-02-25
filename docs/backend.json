@@ -1,0 +1,65 @@
+
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "A potential customer qualified via WhatsApp.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "phone_number": { "type": "string" },
+        "industry": { "type": "string" },
+        "answers": { "type": "object" },
+        "lead_score": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW", "PENDING"] },
+        "status": { "type": "string", "enum": ["OPEN", "CONTACTED", "CLOSED", "LOST"] },
+        "last_message_at": { "type": "string", "format": "date-time" },
+        "follow_up_stage": { "type": "number" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["phone_number", "status"]
+    },
+    "MessageRecord": {
+      "title": "MessageRecord",
+      "description": "A record of an inbound or outbound WhatsApp message.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "phone_number": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model", "system"] },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "IndustryConfig": {
+      "title": "IndustryConfig",
+      "description": "Configuration for the AI sales flow for a specific industry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "businessName": { "type": "string" },
+        "industry": { "type": "string" },
+        "questions": { "type": "array" },
+        "leadScoringRules": { "type": "array" },
+        "followUpMessages": { "type": "array" },
+        "confirmationMessage": { "type": "string" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["google", "password"]
+  },
+  "firestore": {
+    "/leads/{phoneNumber}": {
+      "schema": { "$ref": "#/backend/entities/Lead" },
+      "description": "Store lead qualification data indexed by phone number."
+    },
+    "/leads/{phoneNumber}/messages/{messageId}": {
+      "schema": { "$ref": "#/backend/entities/MessageRecord" },
+      "description": "Chat history for a specific lead."
+    },
+    "/configs/{configId}": {
+      "schema": { "$ref": "#/backend/entities/IndustryConfig" },
+      "description": "Business configurations for the sales brain."
+    }
+  }
+}
