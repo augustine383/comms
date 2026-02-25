@@ -211,5 +211,99 @@
     "confirmationMessage": "Thank you for providing your details! An Elite Realty Group agent will review your information and be in touch shortly to discuss suitable properties.",
     "id": "0k45ixkrs",
     "businessName": "Elite Realty Group"
+  },
+  {
+    "industry": "Residential Real Estate",
+    "questions": [
+      {
+        "id": "budget",
+        "questionText": "What is your approximate budget range for a new home?",
+        "type": "multiple-choice",
+        "options": [
+          "Under $200,000",
+          "$200,000 - $400,000",
+          "$400,000 - $600,000",
+          "$600,000 - $800,000",
+          "Above $800,000"
+        ]
+      },
+      {
+        "id": "paymentMethod",
+        "questionText": "What is your preferred payment method?",
+        "type": "multiple-choice",
+        "options": [
+          "Cash",
+          "Mortgage"
+        ]
+      },
+      {
+        "id": "timeline",
+        "questionText": "What is your ideal move-in timeline?",
+        "type": "multiple-choice",
+        "options": [
+          "Immediately",
+          "Within 1-3 months",
+          "Within 3-6 months",
+          "6+ months",
+          "Just browsing"
+        ]
+      },
+      {
+        "id": "propertyType",
+        "questionText": "Are you looking for a single-family home, condo, townhouse, or something else?",
+        "type": "text"
+      },
+      {
+        "id": "location",
+        "questionText": "Which areas or neighborhoods are you interested in?",
+        "type": "text"
+      }
+    ],
+    "leadScoringRules": [
+      {
+        "ruleId": "high_budget_cash_fast",
+        "description": "High budget and cash buyer with immediate or short-term move-in.",
+        "condition": "(budget == \"Above $800,000\" OR budget == \"$600,000 - $800,000\") AND paymentMethod == \"Cash\" AND (timeline == \"Immediately\" OR timeline == \"Within 1-3 months\")",
+        "score": "HIGH"
+      },
+      {
+        "ruleId": "high_budget_mortgage_fast",
+        "description": "Highest budget with mortgage and immediate or short-term move-in.",
+        "condition": "budget == \"Above $800,000\" AND paymentMethod == \"Mortgage\" AND (timeline == \"Immediately\" OR timeline == \"Within 1-3 months\")",
+        "score": "HIGH"
+      },
+      {
+        "ruleId": "medium_budget_good_timeline",
+        "description": "Mid-to-high budget with reasonable timeline (up to 6 months).",
+        "condition": "(budget == \"$400,000 - $600,000\" OR budget == \"$600,000 - $800,000\") AND (timeline == \"Immediately\" OR timeline == \"Within 1-3 months\" OR timeline == \"Within 3-6 months\")",
+        "score": "MEDIUM"
+      },
+      {
+        "ruleId": "low_budget_or_long_timeline",
+        "description": "Low budget or very long move-in timeline.",
+        "condition": "budget == \"Under $200,000\" OR timeline == \"6+ months\" OR timeline == \"Just browsing\"",
+        "score": "LOW"
+      }
+    ],
+    "followUpMessages": [
+      {
+        "stage": 1,
+        "delayHours": 24,
+        "message": "Hi there! Just wanted to follow up on your recent inquiry about finding a home. Are there any specific details or preferences you'd like to share that could help us narrow down your search?"
+      },
+      {
+        "stage": 2,
+        "delayHours": 72,
+        "message": "Hello again! We haven't heard back from you. Our team at Elite Realty Group is ready to assist you in finding your dream home. Let us know if you have any questions or if your preferences have changed."
+      },
+      {
+        "stage": 3,
+        "delayHours": 168,
+        "message": "Hi, this is Elite Realty Group. We're still here to help with your home search whenever you're ready. Feel free to reach out to us directly or update your preferences through our portal."
+      }
+    ],
+    "confirmationMessage": "Thank you for completing our qualification questions! An Elite Realty Group agent will review your preferences and get in touch with personalized options shortly. We look forward to helping you find your new home!",
+    "id": "a7bux1h3a",
+    "businessName": "Elite Realty Group"
   }
 ]
