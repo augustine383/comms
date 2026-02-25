@@ -7,9 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Save, ExternalLink, Info, CheckCircle2, Loader2, Copy } from "lucide-react";
+import { Save, ExternalLink, Info, CheckCircle2, Loader2, Copy, HelpCircle } from "lucide-react";
 import { getSettings, saveSettings } from '@/app/lib/actions';
 import { useToast } from "@/hooks/use-toast";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -44,7 +45,7 @@ export default function SettingsPage() {
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(webhookUrl);
-    toast({ title: "Copied!", description: "Webhook URL copied to clipboard." });
+    toast({ title: "Copied!", description: "Callback URL copied to clipboard." });
   };
 
   if (loading) {
@@ -56,18 +57,30 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="p-8 max-w-4xl mx-auto space-y-8">
+    <div className="p-8 max-w-5xl mx-auto space-y-8">
       <div>
-        <h2 className="text-3xl font-headline font-bold text-foreground">Channel Settings</h2>
-        <p className="text-muted-foreground mt-1">Connect your WhatsApp number via Unipile to start automating sales.</p>
+        <h2 className="text-3xl font-headline font-bold text-foreground">Connection Settings</h2>
+        <p className="text-muted-foreground mt-1">Connect your WhatsApp to the AI Sales Brain using Unipile.</p>
       </div>
 
       <div className="grid gap-8 grid-cols-1 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Unipile Connection</CardTitle>
-              <CardDescription>Enter your credentials to enable real messaging.</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+                Unipile API Credentials
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p className="w-64 text-xs">These credentials allow your app to send messages. Find them in your Unipile Dashboard under Settings > API Keys.</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </CardTitle>
+              <CardDescription>Enter your credentials to enable real-time messaging.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -97,55 +110,65 @@ export default function SettingsPage() {
                   onChange={(e) => setConfig({...config, unipileBaseUrl: e.target.value})}
                 />
               </div>
-              <Button onClick={handleSave} disabled={saving} className="gap-2">
+              <Button onClick={handleSave} disabled={saving} className="gap-2 w-full sm:w-auto">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                Save Connection Settings
+                Save Connection
               </Button>
             </CardContent>
           </Card>
 
-          <Alert className="bg-primary/5 border-primary/20">
-            <Info className="h-4 w-4 text-primary" />
-            <AlertTitle>Webhook Configuration</AlertTitle>
-            <AlertDescription className="space-y-4 pt-2">
-              <p>To receive messages in real-time, copy the URL below and set it as the <b>Callback URL</b> in your Unipile dashboard for the <code>message.created</code> event.</p>
+          <Card className="border-primary/20 bg-primary/5">
+            <CardHeader>
+              <CardTitle className="text-primary flex items-center gap-2">
+                <Info className="w-5 h-5" />
+                Step 2: Configure the Callback URL
+              </CardTitle>
+              <CardDescription className="text-primary/80">
+                This URL tells Unipile where to send incoming WhatsApp messages.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm">Copy this URL and paste it into the <b>"Webhook Callback URL"</b> field in your Unipile dashboard for the <code>message.created</code> event.</p>
               <div className="flex items-center gap-2">
-                <div className="flex-1 p-3 bg-muted rounded font-mono text-xs break-all border">
+                <div className="flex-1 p-3 bg-white border rounded font-mono text-xs break-all shadow-sm">
                   {webhookUrl}
                 </div>
-                <Button variant="outline" size="icon" onClick={copyToClipboard}>
+                <Button variant="outline" size="icon" onClick={copyToClipboard} className="shrink-0">
                   <Copy className="w-4 h-4" />
                 </Button>
               </div>
-            </AlertDescription>
-          </Alert>
+              <p className="text-[11px] text-muted-foreground italic">
+                Tip: Without this URL, the bot won't be able to "hear" messages sent to your phone.
+              </p>
+            </CardContent>
+          </Card>
         </div>
 
         <div className="space-y-6">
           <Card className="bg-muted/30">
             <CardHeader>
-              <CardTitle className="text-sm">Setup Guide</CardTitle>
+              <CardTitle className="text-sm">Setup Checklist</CardTitle>
             </CardHeader>
             <CardContent className="text-xs space-y-4">
               <div className="flex gap-2">
                 <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                <p>Create a Unipile account at <a href="https://unipile.com" target="_blank" className="text-primary underline flex items-center gap-1">unipile.com <ExternalLink className="w-2 h-2" /></a></p>
+                <p>Create a Unipile account at <a href="https://unipile.com" target="_blank" className="text-primary underline inline-flex items-center gap-1">unipile.com <ExternalLink className="w-2 h-2" /></a></p>
               </div>
               <div className="flex gap-2">
                 <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                <p>Go to <b>Settings &gt; API Keys</b> and generate a new key.</p>
+                <p>Generate an <b>API Key</b> in Unipile Settings.</p>
               </div>
               <div className="flex gap-2">
                 <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                <p>Connect your WhatsApp account in Unipile by scanning the QR code.</p>
+                <p>Connect your WhatsApp by scanning the QR code in Unipile.</p>
               </div>
               <div className="flex gap-2">
                 <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                <p>Go to <b>Webhooks</b> and create a new webhook using the URL on the left.</p>
+                <p>Create a <b>Webhook</b> in Unipile and paste the Callback URL from this page.</p>
               </div>
               <div className="flex gap-2">
                 <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                <p>Select the <b>message.created</b> event to trigger your AI Brain.</p>
+                <p>Select the <b>message.created</b> event for the webhook.</p>
               </div>
             </CardContent>
           </Card>
