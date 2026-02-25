@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview A lightweight storage utility that simulates a database using local JSON files.
  */
@@ -141,6 +142,7 @@ export const Storage = {
 
   getSettings: (): AppSettings => {
     const settings = readCollection<AppSettings>('SETTINGS');
+    // Using the user-provided regional API endpoint as default
     return settings[0] || {
       unipileApiKey: '',
       unipileAccountId: '',

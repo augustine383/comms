@@ -4,44 +4,47 @@ import { FlowEngine } from '@/lib/flow-engine';
 
 /**
  * @fileOverview Unipile Webhook Handler
- * This endpoint processes real-time events from Unipile, specifically new incoming messages.
+ * This endpoint processes real-time events from Unipile.
+ * We added a critical check for 'is_inbound' to prevent the bot from responding to itself.
  */
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Get the payload
     const payload = await req.json();
     
-    // 2. Log exactly what we received (useful for user to check in logs)
     console.log('--------------------------------------------------');
-    console.log('[Webhook] New Event Received:', payload.event_type);
-    console.log('[Webhook] Payload Data:', JSON.stringify(payload.data, null, 2));
+    console.log('[Webhook] Event Received:', payload.event_type);
 
-    // 3. Check for message events
-    // Unipile sends 'message.created' when a new message is received or sent
     if (payload.event_type === 'message.created') {
       const messageData = payload.data;
       
-      // sender_id is usually the phone number or internal Unipile ID of the customer
-      // text is the actual message content
+      // sender_id is the customer's ID
+      // chat_id is the unique conversation ID
       const senderId = messageData.sender_id; 
       const content = messageData.text;
+      const isInbound = messageData.is_inbound;
 
-      // We only want to process messages that have content and a sender
+      // CRITICAL: Only process messages coming FROM the customer.
+      // If we don't check this, the AI will respond to its own messages in a loop.
+      if (isInbound === false) {
+        console.log('[Webhook] Ignoring outbound message (bot reply).');
+        return NextResponse.json({ status: 'ok' });
+      }
+
       if (senderId && content) {
-        console.log(`[Webhook] Processing message from ${senderId}: "${content.substring(0, 30)}..."`);
+        console.log(`[Webhook] Processing inbound from ${senderId}: "${content.substring(0, 30)}..."`);
         
-        // Pass to the hybrid AI engine for processing
-        // Note: This is an async call but we don't necessarily need to await it
-        // if we want to return a 200 to Unipile quickly, but for reliability we await.
-        await FlowEngine.handleInbound(senderId, content);
+        // Use chat_id as the primary identifier if available, fallback to sender_id
+        const identifier = messageData.chat_id || senderId;
+        
+        // Pass to the hybrid AI engine
+        await FlowEngine.handleInbound(identifier, content);
       }
     }
 
     console.log('[Webhook] Event processed successfully.');
     console.log('--------------------------------------------------');
 
-    // 4. Always return 200 OK to Unipile
     return NextResponse.json({ 
       status: 'ok', 
       message: 'Event received and processed' 
@@ -49,8 +52,6 @@ export async function POST(req: NextRequest) {
 
   } catch (error: any) {
     console.error('[Webhook Error] CRITICAL FAILURE:', error.message);
-    // Even on error, we usually want to return a 200 to stop Unipile from retrying 
-    // infinitely if it's a code-level crash, unless we want the retry.
     return NextResponse.json({ status: 'error', message: error.message }, { status: 500 });
   }
 }
