@@ -9,13 +9,19 @@ export const UnipileClient = {
     try {
       const settings = Storage.getSettings();
       
-      // DIAGNOSTIC LOG
-      console.log(`[UnipileClient] Send triggered to: ${chatId}`);
+      // Ensure chatId is in the correct format for WhatsApp (number@c.us)
+      // Unipile requires this specific format for the chat_id field
+      let formattedChatId = chatId;
+      if (!chatId.includes('@')) {
+        formattedChatId = `${chatId.replace(/\+/g, '')}@c.us`;
+      }
+      
+      console.log(`[UnipileClient] Attempting to send message to: ${formattedChatId}`);
       
       if (!settings.unipileApiKey) {
         console.warn('[Unipile] Missing API Key. Check Settings Page. Running in SIMULATION MODE.');
-        console.log(`[SIMULATION OUTPUT] To ${chatId}: ${text}`);
-        return true; // Return true so flow logic continues
+        console.log(`[SIMULATION OUTPUT] To ${formattedChatId}: ${text}`);
+        return true; 
       }
 
       const response = await fetch(`${settings.unipileBaseUrl}/messages`, {
@@ -26,7 +32,7 @@ export const UnipileClient = {
           'accept': 'application/json',
         },
         body: JSON.stringify({
-          chat_id: chatId,
+          chat_id: formattedChatId,
           text: text,
           account_id: settings.unipileAccountId
         }),
@@ -38,7 +44,7 @@ export const UnipileClient = {
         return false;
       }
 
-      console.log(`[Unipile API Success] Message delivered to queue for ${chatId}`);
+      console.log(`[Unipile API Success] Message delivered to queue for ${formattedChatId}`);
       return true;
     } catch (error) {
       console.error('[Unipile Network Exception]:', error);

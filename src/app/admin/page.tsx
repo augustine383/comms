@@ -3,14 +3,20 @@
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Users, TrendingUp, AlertCircle, CheckCircle2, Loader2, MessageSquare, Calendar, Zap, ArrowRight } from "lucide-react";
+import { Users, TrendingUp, AlertCircle, CheckCircle2, Loader2, MessageSquare, Calendar, Zap, ArrowRight, Send, Phone } from "lucide-react";
 import { Lead } from '@/lib/storage';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { triggerTestMessage } from '@/app/lib/actions';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminDashboard() {
+  const { toast } = useToast();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
+  const [testPhone, setTestPhone] = useState('');
+  const [triggering, setTriggering] = useState(false);
 
   useEffect(() => {
     fetch('/api/leads')
@@ -20,6 +26,23 @@ export default function AdminDashboard() {
         setLoading(false);
       });
   }, []);
+
+  async function handleTriggerTest() {
+    if (!testPhone) return;
+    setTriggering(true);
+    try {
+      const result = await triggerTestMessage(testPhone);
+      if (result.success) {
+        toast({ title: "Test Sent!", description: "Check your WhatsApp for the message." });
+      } else {
+        toast({ variant: "destructive", title: "Send Failed", description: "Check your Unipile API settings." });
+      }
+    } catch (err) {
+      toast({ variant: "destructive", title: "Error", description: "Something went wrong." });
+    } finally {
+      setTriggering(false);
+    }
+  }
 
   const highIntentCount = leads.filter(l => l.lead_score === 'HIGH').length;
   const activeCount = leads.filter(l => l.status === 'OPEN').length;
@@ -37,7 +60,7 @@ export default function AdminDashboard() {
     <div className="p-8 space-y-8">
       <div className="flex justify-between items-start">
         <div>
-          <h2 className="text-3xl font-headline font-bold text-foreground">Elite Realty Sales Brain</h2>
+          <h2 className="text-3xl font-headline font-bold text-foreground">Real Estate Sales Brain</h2>
           <p className="text-muted-foreground mt-1">Real-time buyer qualification and viewing appointment monitoring.</p>
         </div>
         <Link href="/admin/config">
@@ -47,9 +70,9 @@ export default function AdminDashboard() {
         </Link>
       </div>
 
-      {/* Connection Status / Setup Checklist */}
-      {leads.length === 0 && (
-        <Card className="border-accent/30 bg-accent/5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* Connection Status / Setup Checklist */}
+        <Card className="lg:col-span-2 border-accent/30 bg-accent/5">
           <CardHeader>
             <CardTitle className="text-accent text-lg flex items-center gap-2">
               <AlertCircle className="w-5 h-5" />
@@ -84,7 +107,39 @@ export default function AdminDashboard() {
             </div>
           </CardContent>
         </Card>
-      )}
+
+        {/* Manual Trigger Tool */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm font-bold flex items-center gap-2">
+              <Send className="w-4 h-4" />
+              Manual Trigger Tool
+            </CardTitle>
+            <CardDescription className="text-xs">Send a test message to verify your connection.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="space-y-1">
+              <div className="relative">
+                <Phone className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input 
+                  placeholder="Recipient Number (e.g. 123456789)" 
+                  className="pl-9 h-9 text-xs"
+                  value={testPhone}
+                  onChange={(e) => setTestPhone(e.target.value)}
+                />
+              </div>
+            </div>
+            <Button 
+              className="w-full h-9 text-xs gap-2" 
+              onClick={handleTriggerTest}
+              disabled={triggering || !testPhone}
+            >
+              {triggering ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+              Send Test Message
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
@@ -171,4 +226,3 @@ export default function AdminDashboard() {
     </div>
   );
 }
-

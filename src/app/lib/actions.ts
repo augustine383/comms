@@ -1,3 +1,4 @@
+
 'use server';
 
 import { Storage, IndustryConfig, Lead, AppSettings } from '@/lib/storage';
@@ -26,23 +27,26 @@ export async function deleteIndustryConfig(id: string) {
 
 export async function sendManualMessage(phoneNumber: string, content: string) {
   // Send via Unipile
-  await UnipileClient.sendMessage(phoneNumber, content);
+  const success = await UnipileClient.sendMessage(phoneNumber, content);
 
-  // Save to history
-  Storage.saveMessage({
-    phone_number: phoneNumber,
-    role: 'model',
-    content: content
-  });
+  if (success) {
+    // Save to history
+    Storage.saveMessage({
+      phone_number: phoneNumber,
+      role: 'model',
+      content: content
+    });
 
-  // Mark as Human Takeover
-  Storage.saveConversation({
-    phone_number: phoneNumber,
-    current_state: 'HUMAN_TAKEOVER',
-    last_updated: new Date().toISOString()
-  });
+    // Mark as Human Takeover
+    Storage.saveConversation({
+      phone_number: phoneNumber,
+      current_state: 'HUMAN_TAKEOVER',
+      last_updated: new Date().toISOString()
+    });
+  }
 
   revalidatePath('/admin/messages');
+  return { success };
 }
 
 export async function getSettings() {
@@ -52,4 +56,19 @@ export async function getSettings() {
 export async function saveSettings(settings: AppSettings) {
   Storage.saveSettings(settings);
   revalidatePath('/admin/settings');
+}
+
+export async function triggerTestMessage(phoneNumber: string) {
+  const message = "Hi! This is a test message from your ConvertoBot Real Estate AI. If you can see this, your connection is working perfectly! 🚀";
+  const success = await UnipileClient.sendMessage(phoneNumber, message);
+  
+  if (success) {
+    Storage.saveMessage({
+      phone_number: phoneNumber,
+      role: 'model',
+      content: message
+    });
+  }
+  
+  return { success };
 }
