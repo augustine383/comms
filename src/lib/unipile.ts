@@ -9,12 +9,13 @@ export const UnipileClient = {
     try {
       const settings = Storage.getSettings();
       
-      console.log(`[UnipileClient] Attempting to send message to ${chatId}`);
+      // DIAGNOSTIC LOG
+      console.log(`[UnipileClient] Send triggered to: ${chatId}`);
       
       if (!settings.unipileApiKey) {
-        console.warn('[Unipile] Missing API Key. Simulation mode.');
-        console.log(`[SIMULATION] To ${chatId}: ${text}`);
-        return true;
+        console.warn('[Unipile] Missing API Key. Check Settings Page. Running in SIMULATION MODE.');
+        console.log(`[SIMULATION OUTPUT] To ${chatId}: ${text}`);
+        return true; // Return true so flow logic continues
       }
 
       const response = await fetch(`${settings.unipileBaseUrl}/messages`, {
@@ -31,14 +32,13 @@ export const UnipileClient = {
         }),
       });
 
-      const responseData = await response.text();
-      
       if (!response.ok) {
-        console.error(`[Unipile API Error] Status: ${response.status}`, responseData);
+        const errorText = await response.text();
+        console.error(`[Unipile API Error] Status ${response.status}:`, errorText);
         return false;
       }
 
-      console.log('[Unipile API Success] Message sent:', responseData);
+      console.log(`[Unipile API Success] Message delivered to queue for ${chatId}`);
       return true;
     } catch (error) {
       console.error('[Unipile Network Exception]:', error);

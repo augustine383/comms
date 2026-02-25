@@ -5,10 +5,9 @@ import { conversationalSalesBrain } from '@/ai/flows/conversational-sales-flow';
 
 /**
  * @fileOverview Manages the hybrid logic of user interactions for Real Estate.
- * Rule-based for structured options, Gemini-powered for everything else.
+ * Enhanced with deep logging to fix "nothing happens" issues.
  */
 
-// Fallback config for Real Estate
 const DEFAULT_CONFIG: IndustryConfig = {
   id: 'real-estate-config',
   businessName: 'Elite Realty Group',
@@ -31,38 +30,38 @@ const DEFAULT_CONFIG: IndustryConfig = {
 
 export const FlowEngine = {
   handleInbound: async (phoneNumber: string, message: string) => {
-    console.log(`[FlowEngine] Entering for ${phoneNumber} with message: "${message}"`);
+    console.log(`[FlowEngine] Processing message for: ${phoneNumber}`);
     
-    let configs = Storage.getConfigs();
-    let config = configs.length > 0 ? configs[0] : DEFAULT_CONFIG;
+    const configs = Storage.getConfigs();
+    const config = configs.length > 0 ? configs[0] : DEFAULT_CONFIG;
 
     // Record Inbound Message
     Storage.saveMessage({ phone_number: phoneNumber, role: 'user', content: message });
 
-    let conversation = Storage.getConversation(phoneNumber);
+    const conversation = Storage.getConversation(phoneNumber);
     let lead = Storage.getLeads().find(l => l.phone_number === phoneNumber);
 
-    // If human has taken over, don't auto-reply
+    // Human Takeover check
     if (conversation?.current_state === 'HUMAN_TAKEOVER') {
-      console.log(`[FlowEngine] MANUAL mode active for ${phoneNumber}. Skipping AI response.`);
+      console.log(`[FlowEngine] MANUAL mode active. Bot will not respond.`);
       return;
     }
 
-    // Initial Greeting if first time
+    // NEW CONVERSATION - Start Greeting
     if (!conversation) {
-      console.log(`[FlowEngine] New conversation detected for ${phoneNumber}. Initializing.`);
+      console.log(`[FlowEngine] No previous conversation found. Initializing...`);
       await FlowEngine.initConversation(phoneNumber, config);
       return;
     }
 
-    // AI BRAIN: Handle free text, objections, and qualification
+    // AI BRAIN LOGIC
     try {
       const history = Storage.getMessages(phoneNumber).map(m => ({
         role: m.role === 'user' ? 'user' as const : 'model' as const,
         message: m.content
       }));
       
-      console.log(`[AI Brain] Processing for ${phoneNumber}...`);
+      console.log(`[AI Brain] Calling Gemini for: ${phoneNumber}`);
       const brainOutput = await conversationalSalesBrain({
         businessName: config.businessName,
         industry: config.industry,
@@ -72,23 +71,26 @@ export const FlowEngine = {
         alreadyCapturedData: lead?.answers || {},
       });
 
-      console.log(`[AI Brain] Output for ${phoneNumber}: "${brainOutput.replyText}"`);
+      console.log(`[AI Brain] Success. AI suggests: "${brainOutput.replyText}"`);
 
       // Update Lead Data
       if (!lead) lead = FlowEngine.createLead(phoneNumber, config.industry);
-      
       lead.answers = { ...lead.answers, ...brainOutput.extractedData };
       lead.lead_score = brainOutput.intentScore;
       lead.last_message_at = new Date().toISOString();
       Storage.saveLead(lead);
 
-      // Record and Send AI Response
+      // Save and Send Reply
       Storage.saveMessage({ phone_number: phoneNumber, role: 'model', content: brainOutput.replyText });
-      await UnipileClient.sendMessage(phoneNumber, brainOutput.replyText);
+      const sent = await UnipileClient.sendMessage(phoneNumber, brainOutput.replyText);
+      
+      if (!sent) {
+        console.error(`[FlowEngine] Failed to send AI response to Unipile.`);
+      }
 
-      // State Management
+      // State Update
       if (brainOutput.suggestedAction === 'HUMAN_TAKEOVER' || brainOutput.intentScore === 'HIGH') {
-        console.log(`[FlowEngine] Alert: HIGH INTENT for ${phoneNumber}. Switching to Human Takeover.`);
+        console.log(`[FlowEngine] Switching to HUMAN_TAKEOVER due to high intent.`);
         await FlowEngine.setHumanTakeover(phoneNumber);
       } else {
         Storage.saveConversation({
@@ -98,24 +100,29 @@ export const FlowEngine = {
         });
       }
 
-    } catch (error) {
-      console.error('[FlowEngine] Brain Error:', error);
-      const errorMsg = "I'm sorry, I'm having a bit of trouble processing that. A human representative will be with you shortly to assist.";
+    } catch (error: any) {
+      console.error('[FlowEngine Critical Error]', error.message);
+      const errorMsg = "I'm sorry, I'm having a bit of trouble processing that. An agent will be with you shortly.";
       await UnipileClient.sendMessage(phoneNumber, errorMsg);
-      Storage.saveMessage({ phone_number: phoneNumber, role: 'model', content: errorMsg });
       await FlowEngine.setHumanTakeover(phoneNumber);
     }
   },
 
   initConversation: async (phoneNumber: string, config: IndustryConfig) => {
     const greeting = `Hi! Thanks for contacting ${config.businessName}. I'm your AI property assistant. Are you looking to buy, sell, or schedule a viewing today?`;
-    await UnipileClient.sendMessage(phoneNumber, greeting);
-    Storage.saveMessage({ phone_number: phoneNumber, role: 'model', content: greeting });
-    Storage.saveConversation({
-      phone_number: phoneNumber,
-      current_state: 'START',
-      last_updated: new Date().toISOString()
-    });
+    console.log(`[FlowEngine] Sending initial greeting to ${phoneNumber}`);
+    const sent = await UnipileClient.sendMessage(phoneNumber, greeting);
+    
+    if (sent) {
+      Storage.saveMessage({ phone_number: phoneNumber, role: 'model', content: greeting });
+      Storage.saveConversation({
+        phone_number: phoneNumber,
+        current_state: 'START',
+        last_updated: new Date().toISOString()
+      });
+    } else {
+      console.error(`[FlowEngine] Initial greeting failed to send.`);
+    }
   },
 
   setHumanTakeover: async (phoneNumber: string) => {

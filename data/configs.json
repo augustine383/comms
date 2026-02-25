@@ -93,5 +93,123 @@
     "confirmationMessage": "Thank you for providing your preferences! A representative from Premium Motors will be in touch shortly to assist you further.",
     "id": "ztd7d66w7",
     "businessName": "Premium Motors"
+  },
+  {
+    "industry": "Real Estate",
+    "questions": [
+      {
+        "id": "budgetRange",
+        "questionText": "What is your desired budget range for a new property?",
+        "type": "multiple-choice",
+        "options": [
+          "Under $200,000",
+          "$200,000 - $400,000",
+          "$400,001 - $600,000",
+          "Above $600,000"
+        ]
+      },
+      {
+        "id": "paymentMethod",
+        "questionText": "How do you plan to finance your purchase?",
+        "type": "multiple-choice",
+        "options": [
+          "Cash",
+          "Mortgage"
+        ]
+      },
+      {
+        "id": "moveInTimeline",
+        "questionText": "What is your preferred move-in timeline?",
+        "type": "multiple-choice",
+        "options": [
+          "Immediately",
+          "Within 1-3 months",
+          "3-6 months",
+          "More than 6 months"
+        ]
+      }
+    ],
+    "leadScoringRules": [
+      {
+        "ruleId": "high_A1",
+        "description": "Highest Budget with Cash Payment and Urgent Timeline",
+        "condition": "budgetRange == \"Above $600,000\" AND paymentMethod == \"Cash\" AND (moveInTimeline == \"Immediately\" OR moveInTimeline == \"Within 1-3 months\")",
+        "score": "HIGH"
+      },
+      {
+        "ruleId": "high_A2",
+        "description": "High Budget with Immediate Timeline",
+        "condition": "budgetRange == \"Above $600,000\" AND moveInTimeline == \"Immediately\"",
+        "score": "HIGH"
+      },
+      {
+        "ruleId": "high_A3",
+        "description": "Cash Payment with Urgent Timeline (excluding lowest budget)",
+        "condition": "paymentMethod == \"Cash\" AND (moveInTimeline == \"Immediately\" OR moveInTimeline == \"Within 1-3 months\") AND budgetRange != \"Under $200,000\"",
+        "score": "HIGH"
+      },
+      {
+        "ruleId": "medium_B1",
+        "description": "High Budget with Mortgage and Medium Timeline",
+        "condition": "budgetRange == \"Above $600,000\" AND paymentMethod == \"Mortgage\" AND (moveInTimeline == \"Within 1-3 months\" OR moveInTimeline == \"3-6 months\")",
+        "score": "MEDIUM"
+      },
+      {
+        "ruleId": "medium_B2",
+        "description": "Mid-High Budget with Any Payment and Medium Timeline",
+        "condition": "budgetRange == \"$400,001 - $600,000\" AND (moveInTimeline == \"Within 1-3 months\" OR moveInTimeline == \"3-6 months\")",
+        "score": "MEDIUM"
+      },
+      {
+        "ruleId": "medium_B3",
+        "description": "Mid Budget with Cash Payment (not urgent)",
+        "condition": "budgetRange == \"$200,000 - $400,000\" AND paymentMethod == \"Cash\" AND (moveInTimeline == \"3-6 months\" OR moveInTimeline == \"More than 6 months\")",
+        "score": "MEDIUM"
+      },
+      {
+        "ruleId": "medium_B4",
+        "description": "Low Budget with Cash Payment and Urgent Timeline",
+        "condition": "budgetRange == \"Under $200,000\" AND paymentMethod == \"Cash\" AND (moveInTimeline == \"Immediately\" OR moveInTimeline == \"Within 1-3 months\")",
+        "score": "MEDIUM"
+      },
+      {
+        "ruleId": "low_C1",
+        "description": "Lowest Budget with Mortgage and Longest Timeline",
+        "condition": "budgetRange == \"Under $200,000\" AND paymentMethod == \"Mortgage\" AND moveInTimeline == \"More than 6 months\"",
+        "score": "LOW"
+      },
+      {
+        "ruleId": "low_C2",
+        "description": "Lowest Budget with Long Timeline",
+        "condition": "budgetRange == \"Under $200,000\" AND moveInTimeline == \"More than 6 months\"",
+        "score": "LOW"
+      },
+      {
+        "ruleId": "low_C3",
+        "description": "Lowest Budget with Mortgage and Medium Timeline",
+        "condition": "budgetRange == \"Under $200,000\" AND paymentMethod == \"Mortgage\" AND moveInTimeline == \"3-6 months\"",
+        "score": "LOW"
+      }
+    ],
+    "followUpMessages": [
+      {
+        "stage": 1,
+        "delayHours": 24,
+        "message": "Hi there! Just following up on your property inquiry. Do you have any further questions or would you like to discuss your options with one of our agents?"
+      },
+      {
+        "stage": 2,
+        "delayHours": 72,
+        "message": "Hello again! We haven't heard back from you. Are you still actively looking for a property, or have your needs changed?"
+      },
+      {
+        "stage": 3,
+        "delayHours": 168,
+        "message": "Checking in one last time! Elite Realty Group is here to help when you're ready. Feel free to reach out if you decide to continue your home search."
+      }
+    ],
+    "confirmationMessage": "Thank you for providing your details! An Elite Realty Group agent will review your information and be in touch shortly to discuss suitable properties.",
+    "id": "0k45ixkrs",
+    "businessName": "Elite Realty Group"
   }
 ]
