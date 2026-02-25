@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -6,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Save, ExternalLink, Info, CheckCircle2, Loader2 } from "lucide-react";
+import { Save, ExternalLink, Info, CheckCircle2, Loader2, Copy } from "lucide-react";
 import { getSettings, saveSettings } from '@/app/lib/actions';
 import { useToast } from "@/hooks/use-toast";
 
@@ -38,6 +39,13 @@ export default function SettingsPage() {
       setSaving(false);
     }
   }
+
+  const webhookUrl = typeof window !== 'undefined' ? `${window.location.origin}/api/webhook/unipile` : 'Loading...';
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(webhookUrl);
+    toast({ title: "Copied!", description: "Webhook URL copied to clipboard." });
+  };
 
   if (loading) {
     return (
@@ -96,20 +104,25 @@ export default function SettingsPage() {
             </CardContent>
           </Card>
 
-          <Alert>
-            <Info className="h-4 w-4" />
+          <Alert className="bg-primary/5 border-primary/20">
+            <Info className="h-4 w-4 text-primary" />
             <AlertTitle>Webhook Configuration</AlertTitle>
-            <AlertDescription>
-              To receive messages in real-time, copy the URL below and set it as a <b>Webhook URL</b> in your Unipile dashboard for the <code>message.created</code> event.
-              <div className="mt-2 p-2 bg-muted rounded font-mono text-xs break-all">
-                {typeof window !== 'undefined' ? `${window.location.origin}/api/webhook/unipile` : 'Loading...'}
+            <AlertDescription className="space-y-4 pt-2">
+              <p>To receive messages in real-time, copy the URL below and set it as the <b>Callback URL</b> in your Unipile dashboard for the <code>message.created</code> event.</p>
+              <div className="flex items-center gap-2">
+                <div className="flex-1 p-3 bg-muted rounded font-mono text-xs break-all border">
+                  {webhookUrl}
+                </div>
+                <Button variant="outline" size="icon" onClick={copyToClipboard}>
+                  <Copy className="w-4 h-4" />
+                </Button>
               </div>
             </AlertDescription>
           </Alert>
         </div>
 
         <div className="space-y-6">
-          <Card className="bg-primary/5 border-primary/20">
+          <Card className="bg-muted/30">
             <CardHeader>
               <CardTitle className="text-sm">Setup Guide</CardTitle>
             </CardHeader>
@@ -128,7 +141,11 @@ export default function SettingsPage() {
               </div>
               <div className="flex gap-2">
                 <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                <p>Copy your <b>Account ID</b> from the Accounts list.</p>
+                <p>Go to <b>Webhooks</b> and create a new webhook using the URL on the left.</p>
+              </div>
+              <div className="flex gap-2">
+                <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+                <p>Select the <b>message.created</b> event to trigger your AI Brain.</p>
               </div>
             </CardContent>
           </Card>

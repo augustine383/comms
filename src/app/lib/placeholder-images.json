@@ -3,15 +3,21 @@
   "placeholderImages": [
     {
       "id": "hero-bg",
-      "description": "Abstract blue technology background",
-      "imageUrl": "https://picsum.photos/seed/tech1/1200/800",
-      "imageHint": "technology abstract"
+      "description": "WhatsApp Sales Automation Illustration",
+      "imageUrl": "https://picsum.photos/seed/sales1/1200/800",
+      "imageHint": "whatsapp sales"
     },
     {
       "id": "admin-avatar",
-      "description": "Professional avatar",
-      "imageUrl": "https://picsum.photos/seed/admin/100/100",
-      "imageHint": "professional person"
+      "description": "AI Assistant Avatar",
+      "imageUrl": "https://picsum.photos/seed/bot/100/100",
+      "imageHint": "robot avatar"
+    },
+    {
+      "id": "dashboard-preview",
+      "description": "Software Dashboard UI",
+      "imageUrl": "https://picsum.photos/seed/dash1/800/600",
+      "imageHint": "dashboard software"
     }
   ]
 }
