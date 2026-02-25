@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -84,7 +83,19 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="apiKey">API Key</Label>
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="apiKey">API Key</Label>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <HelpCircle className="w-3 h-3 text-muted-foreground cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p className="w-64 text-xs">A long secret code that identifies your Unipile account. Found in Unipile Settings &gt; API Keys.</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
                 <Input 
                   id="apiKey" 
                   type="password"
@@ -94,16 +105,40 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="accountId">Account ID</Label>
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="accountId">Account ID</Label>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <HelpCircle className="w-3 h-3 text-muted-foreground cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p className="w-64 text-xs">The ID of your connected WhatsApp number. You get this after scanning the QR code in the Unipile Accounts tab.</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
                 <Input 
                   id="accountId" 
-                  placeholder="The ID of your connected WhatsApp account" 
+                  placeholder="e.g. w_abc123..." 
                   value={config.unipileAccountId}
                   onChange={(e) => setConfig({...config, unipileAccountId: e.target.value})}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="baseUrl">API Base URL</Label>
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="baseUrl">API Base URL</Label>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <HelpCircle className="w-3 h-3 text-muted-foreground cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p className="w-64 text-xs">The address of your regional Unipile server. For your instance, use: https://api25.unipile.com:15535/api/v1</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
                 <Input 
                   id="baseUrl" 
                   value={config.unipileBaseUrl}
